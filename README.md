@@ -9,6 +9,7 @@ TracePixels lives in the menu bar, is written entirely in Swift on Apple's own f
 ## Highlights
 
 - **Three capture modes.** Drag a region, click a window (even one that is partly covered), or grab a whole display. Captures are taken at your display's native pixel resolution.
+- **Works on images you already have.** Open or import PNG, JPEG, HEIC, TIFF, GIF, and BMP files, and annotate them just like a capture. Your original file is never changed.
 - **Precise region selection.** A live readout shows the cursor position and selection size, and a magnifier helps you land on the exact pixel.
 - **Ten annotation tools plus crop.** Arrow, line, rectangle, ellipse, pen, highlighter, text, numbered step markers, blur, and pixelate.
 - **Annotations stay editable.** Every mark is its own object: select it, move it, resize it, restyle it, reorder it, or delete it, with unlimited undo and redo.
@@ -65,7 +66,7 @@ You can also open `TracePixels.xcodeproj` in Xcode and press **Run**. To keep th
 
 ### First run
 
-TracePixels is a menu bar app: it has **no window and no Dock icon** until you capture something or open the library. After launching, look for the viewfinder icon (a camera frame) at the right side of the menu bar.
+TracePixels is a menu bar app: it has **no window and no Dock icon** until you capture something, open an image, or open the library. After launching, look for the viewfinder icon (a camera frame) at the right side of the menu bar.
 
 1. Press **⌃⇧4** (or choose **Capture Region** from the menu bar icon).
 2. macOS asks for the **Screen & System Audio Recording** permission. Open **System Settings › Privacy & Security › Screen & System Audio Recording**, switch **TracePixels** on, then quit and relaunch TracePixels.
@@ -90,9 +91,25 @@ You can switch modes at any time with the keys above or with the buttons in the 
 
 When a capture finishes, TracePixels (depending on your settings) opens it in the editor, copies it to the clipboard, and/or saves it to a folder. Either way it is added to your library automatically.
 
+### Open an existing image
+
+You do not have to take a screenshot first. Any image file on your Mac can go into the same editor:
+
+| How | What happens |
+|-----|--------------|
+| **Open Image…** (`⌘O`) from the menu bar icon or the **File** menu | Adds the images to your library and opens them in the editor. |
+| **Open With › TracePixels** in Finder, or dropping files on the TracePixels icon in the Dock | Same as **Open Image…**. |
+| **Import…** (`⇧⌘I`) from the **File** menu, or the button in the library window | Adds the images to your library without opening them. |
+| Dragging files from Finder into the library window | Same as **Import…**. |
+
+- TracePixels works on its own copy, so the file you picked is never modified, and moving or deleting it later does not affect the copy in your library.
+- You can pick several files at once. When you open more than five, all of them are added to the library, but only the first five open in the editor.
+- An image can be up to 16,384 pixels on its longest side and 200 megapixels in total. Only the first frame of an animated GIF is used.
+- Folders and images dragged from a web page are skipped, because TracePixels never downloads anything. If some files cannot be imported, one message at the end lists them with the reason.
+
 ### 2. Annotate
 
-Each capture opens in its own editor window: a toolbar on top, the canvas in the middle, and an inspector for color, thickness, font, fill, and other options on the right.
+Each capture or image opens in its own editor window: a toolbar on top, the canvas in the middle, and an inspector for color, thickness, font, fill, and other options on the right.
 
 | Tool | Key | Notes |
 |------|:---:|-------|
@@ -141,6 +158,7 @@ Saved files are named `TracePixels yyyy-MM-dd HH.mm.ss.png` (or `.jpg`), with a 
 Every capture is saved automatically, and your edits are saved continuously, so closing an editor window never loses work and there is no "unsaved" state.
 
 - Open the library with **⇧⌘L**, or **Open Library…** from the menu bar icon.
+- Add images you already have with **Import…** or by dragging them into the window. Imported items carry a small import icon next to the date; hover over one to see its original file name.
 - Captures appear as thumbnails, newest first. **Double-click** one to reopen it with all of its annotations still editable.
 - Press `⌫` or use the context menu to delete a capture. TracePixels always asks for confirmation first.
 - TracePixels **never deletes captures on its own**. To reclaim space, use **Settings › Library › Clean Up…** to remove captures older than a number of days you choose.
@@ -162,6 +180,8 @@ Open **Settings…** with `⌘,` or from the menu bar icon.
 |----------|--------|
 | `⌃⇧4` | Start a capture (global; configurable in Settings) |
 | `⌃⌥⌘R` / `⌃⌥⌘W` / `⌃⌥⌘F` | Capture region / window / full screen (from the **File** menu while TracePixels is active) |
+| `⌘O` | Open Image… |
+| `⇧⌘I` | Import… (add images to the library without opening them) |
 | `⇧⌘L` | Open the library |
 | `⌘,` | Settings |
 | `⌘Z` / `⇧⌘Z` | Undo / redo |
@@ -183,7 +203,7 @@ Open **Settings…** with `⌘,` or from the menu bar icon.
 | Default save folder | `~/Pictures/TracePixels/` |
 | Settings | The standard macOS preferences for `com.tracepixels.app` |
 
-Each capture is a folder named `<UUID>.tracepixelscapture` containing `image.png` (the original, never modified), `document.json` (annotations and settings), and `thumbnail.jpg`. The format is documented in [`contracts/library-format.md`](specs/001-screenshot-capture-annotation/contracts/library-format.md).
+Each capture is a folder named `<UUID>.tracepixelscapture` containing `image.png` (the original, never modified), `document.json` (annotations and settings), and `thumbnail.jpg`. The format is documented in [`contracts/library-format.md`](specs/001-screenshot-capture-annotation/contracts/library-format.md), with an [addition for imported images](specs/002-open-import-external-images/contracts/library-format.md).
 
 ## Privacy
 
@@ -211,17 +231,20 @@ These come from the system Shortcuts service while it tries to register the app.
 The project has two layers: **`TracePixelsCore`**, a local Swift package with no UI dependencies (the annotation model, undo history, renderer, redaction, export, and library), and the **`TracePixels`** app target (AppKit and SwiftUI).
 
 ```bash
-# Core logic tests: no screen needed, the fastest feedback loop (130 tests)
-cd Packages/TracePixelsCore && swift test
+# Run these from the root of the repository.
+
+# Core logic tests without the performance suite: no screen needed, the fastest feedback loop
+swift test --package-path Packages/TracePixelsCore --skip PerformanceTests
 
 # Run a single test class
-cd Packages/TracePixelsCore && swift test --filter RedactionTests
+swift test --package-path Packages/TracePixelsCore --filter RedactionTests
 
-# Rendering performance in Release as well as Debug
-cd Packages/TracePixelsCore && swift test -c release --filter PerformanceTests
+# Rendering and import performance, in Debug and in Release
+swift test --package-path Packages/TracePixelsCore --filter PerformanceTests
+swift test --package-path Packages/TracePixelsCore -c release --filter PerformanceTests
 
-# App unit tests (23 tests)
-xcodebuild -project TracePixels.xcodeproj -scheme TracePixels \
+# App unit tests (the menu tests compare Chinese titles, so the test language is fixed)
+xcodebuild -project TracePixels.xcodeproj -scheme TracePixels -testLanguage zh-Hant \
   -destination 'platform=macOS' -derivedDataPath build/DerivedData test
 ```
 
@@ -248,13 +271,13 @@ You can also run `scripts/make-dmg.sh <TracePixels.app> <version> <output folder
 
 ### Project status
 
-TracePixels is an early release. The core logic (model, undo, rendering, redaction, export, library, geometry) is covered by automated tests, and a rendering budget of 33 ms per frame for a 5K image with 100 annotations is enforced by a test. The parts that need a real screen or a real person, such as the capture overlay, capturing a window that is partly covered, the global shortcut, drag-and-drop, sharing, and VoiceOver, have **not** been fully verified yet. See [`verification.md`](specs/001-screenshot-capture-annotation/verification.md) for exactly what has and has not been checked, and [`quickstart.md`](specs/001-screenshot-capture-annotation/quickstart.md) for the manual test procedure.
+TracePixels is an early release. The core logic (model, undo, rendering, redaction, export, library, import, geometry) is covered by automated tests, and a rendering budget of 33 ms per frame for a 5K image with 100 annotations is enforced by a test. The parts that need a real screen or a real person, such as the capture overlay, capturing a window that is partly covered, the global shortcut, the file picker, drag-and-drop, opening files from Finder, sharing, and VoiceOver, have **not** been fully verified yet. Each feature folder under [`specs/`](specs/) has a `verification.md` that says exactly what has and has not been checked, and a `quickstart.md` with the manual test procedure.
 
 Known limitations: builds are ad-hoc signed (distribution would need a Developer ID signature and notarization), the app is not sandboxed, and the minimum supported macOS is 14.
 
 ### How it was built
 
-TracePixels was developed with [Spec Kit](https://github.com/github/spec-kit)'s Spec-Driven Development workflow, assisted by Claude Code. The feature specification, plan, research notes, and task list live in [`specs/001-screenshot-capture-annotation/`](specs/001-screenshot-capture-annotation/), and the project's governing principles are in [`.specify/memory/constitution.md`](.specify/memory/constitution.md). Guidance for working in the codebase is in [`CLAUDE.md`](CLAUDE.md). Those documents are written in Traditional Chinese.
+TracePixels was developed with [Spec Kit](https://github.com/github/spec-kit)'s Spec-Driven Development workflow, assisted by Claude Code. The specification, plan, research notes, and task list of each feature live in [`specs/`](specs/), and the project's governing principles are in [`.specify/memory/constitution.md`](.specify/memory/constitution.md). Guidance for working in the codebase is in [`CLAUDE.md`](CLAUDE.md). Those documents are written in Traditional Chinese.
 
 ## License
 
