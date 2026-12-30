@@ -1,9 +1,12 @@
-# 發行：推送 `v<主>.<次>.<修>` 標籤（例如 v0.1.0）→ 建置 Release、包成 DMG、發布到 GitHub Release。
-# 修改本檔的 PR 與手動觸發只建置、上傳成品，並演練「下載成品＋檢查校驗碼」，不會建立 Release。
-name: Release
+# 建置與發行。每次執行都會跑核心測試、建置 Universal Release、包成 DMG 並上傳為成品（Actions 執行頁面的 Artifacts）。
+# - master 有新的 commit：到此為止，成品以 `git describe` 命名（例如 TracePixels-0.1.0-18-g36accc3），對應到確切的 commit。
+# - 推送 `v<主>.<次>.<修>` 標籤（例如 v0.1.0）：再發布到 GitHub Release。
+# - 修改本檔的 PR 與手動觸發：與 master 相同，並演練「下載成品＋檢查校驗碼」，不會建立 Release。
+name: Build and Release
 
 on:
   push:
+    branches: [master]
     tags: ['v*']
   pull_request:
     paths:
@@ -15,16 +18,24 @@ on:
 permissions:
   contents: read
 
+# 同一個分支短時間內連續更新時，只建置最新的 commit；標籤的發行絕不取消。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
 jobs:
   build:
     name: 建置並打包 DMG
     runs-on: macos-26
     timeout-minutes: 45
     outputs:
-      version: ${{ steps.version.outputs.version }}
+      label: ${{ steps.version.outputs.label }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # `git describe` 需要完整歷史與標籤
 
+      # version：寫進 App 的版本號（只能是數字）；label：成品檔名。發行時兩者相同。
       - name: 決定版本
         id: version
         env:
@@ -37,11 +48,16 @@ jobs:
               exit 1
             fi
             version=${REF_NAME#v}
+            label=$version
           else
-            version=0.0.0
+            # 最近的版本標籤、之後的 commit 數與 commit，例如 v0.1.0-18-g36accc3
+            described=$(git describe --tags --match 'v[0-9]*.[0-9]*.[0-9]*' --long --abbrev=7)
+            label=${described#v}
+            version=${label%%-*}
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "版本：$version"
+          echo "label=$label" >> "$GITHUB_OUTPUT"
+          echo "版本：$version　成品：TracePixels-$label"
 
       - name: 工具鏈版本
         run: |
@@ -85,16 +101,16 @@ jobs:
 
       - name: 打包 DMG
         env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: scripts/make-dmg.sh build/DerivedData/Build/Products/Release/TracePixels.app "$VERSION" dist
+          LABEL: ${{ steps.version.outputs.label }}
+        run: scripts/make-dmg.sh build/DerivedData/Build/Products/Release/TracePixels.app "$LABEL" dist
 
       - name: 檢查 DMG 內容
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          LABEL: ${{ steps.version.outputs.label }}
         run: |
-          hdiutil verify "dist/TracePixels-$VERSION.dmg"
+          hdiutil verify "dist/TracePixels-$LABEL.dmg"
           mnt=$(mktemp -d)
-          hdiutil attach "dist/TracePixels-$VERSION.dmg" -mountpoint "$mnt" -nobrowse -readonly
+          hdiutil attach "dist/TracePixels-$LABEL.dmg" -mountpoint "$mnt" -nobrowse -readonly
           trap 'hdiutil detach "$mnt" -force' EXIT
           ls -la "$mnt"
           [[ -d $mnt/TracePixels.app && -L $mnt/Applications ]] || { echo "::error::DMG 內容不正確"; exit 1; }
@@ -102,12 +118,13 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: TracePixels-${{ steps.version.outputs.version }}
+          name: TracePixels-${{ steps.version.outputs.label }}
           path: dist/*
           if-no-files-found: error
+          retention-days: 90
 
   publish:
-    name: 發布到 GitHub Release
+    name: 檢查成品（標籤觸發時發布 Release）
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -117,24 +134,24 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          name: TracePixels-${{ needs.build.outputs.version }}
+          name: TracePixels-${{ needs.build.outputs.label }}
           path: dist
 
       - name: 檢查校驗碼
         env:
-          VERSION: ${{ needs.build.outputs.version }}
+          LABEL: ${{ needs.build.outputs.label }}
         working-directory: dist
         run: |
           ls -l
-          sha256sum -c "TracePixels-$VERSION.dmg.sha256"
+          sha256sum -c "TracePixels-$LABEL.dmg.sha256"
 
-      # 只有標籤觸發才真的發布；其他情況（PR、手動）到上一步為止，用來演練下載成品
+      # 只有標籤觸發才真的發布；其他情況（master、PR、手動）到上一步為止
       - name: 建立 Release
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-          VERSION: ${{ needs.build.outputs.version }}
+          VERSION: ${{ needs.build.outputs.label }}  # 標籤觸發時 label 就是版本號
         run: |
           # 0.x 視為預覽版（README 的專案狀態也說明仍是早期版本）
           flags=()

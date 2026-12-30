@@ -254,14 +254,20 @@ TracePixels/                App: capture, editor, library, settings
 TracePixelsTests/           App unit tests (editor view model, main menu)
 Packages/TracePixelsCore/   Core package: model, undo, rendering, redaction, export, library
 scripts/                    App icon generator and DMG packaging script
-.github/workflows/          Release workflow (build, package, publish)
+.github/workflows/          Build and release workflow (build, package, publish)
 specs/                      Specification, plan, tasks, contracts, and verification notes
 .specify/                   Spec Kit configuration and the project constitution
 ```
 
+### Automatic builds
+
+GitHub Actions (`.github/workflows/release.yml`) builds every update to `master`: it runs the core tests, builds a Universal Release app, and packages it as a DMG with a `.sha256` file. To get one, open the run on the [Actions page](https://github.com/flight-tom/TracePixels/actions/workflows/release.yml) and download it from **Artifacts** (you need to be signed in to GitHub, and artifacts expire after 90 days).
+
+The file name says which commit it came from: `TracePixels-0.1.0-18-g36accc3.dmg` is 18 commits after `v0.1.0`, at commit `36accc3`. These are development builds; most people should use the [Releases page](https://github.com/flight-tom/TracePixels/releases) instead.
+
 ### Publishing a release
 
-Releases are built by GitHub Actions (`.github/workflows/release.yml`). Pushing a tag named `v<major>.<minor>.<patch>` runs the core tests, builds a Universal Release app, packages it with `scripts/make-dmg.sh`, and attaches `TracePixels-<version>.dmg` and its `.sha256` to a new GitHub Release (versions below 1.0 are marked as pre-releases).
+The same workflow publishes releases. Pushing a tag named `v<major>.<minor>.<patch>` runs the core tests, builds a Universal Release app, packages it with `scripts/make-dmg.sh`, and attaches `TracePixels-<version>.dmg` and its `.sha256` to a new GitHub Release (versions below 1.0 are marked as pre-releases).
 
 ```bash
 git tag v0.1.0 && git push origin v0.1.0
