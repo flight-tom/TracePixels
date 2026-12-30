@@ -8,29 +8,34 @@ TracePixels 是原生 macOS 的截圖與標註工具（Swift、Xcode 專案、�
 
 專案憲章在 `.specify/memory/constitution.md`，必須遵守。幾條會直接影響日常工作的規則：
 
-- 與使用者的對話與所有文件、commit 訊息、PR 一律使用**繁體中文（zh-TW）**（程式碼與識別名稱除外）。
+- 與使用者的對話與所有文件、commit 訊息、PR 一律使用**繁體中文（zh-TW）**（程式碼與識別名稱除外）。例外：`README.md` 刻意以英文撰寫，面向公開使用者；功能、快速鍵有變動時要一併更新。
 - SDD 流程（specify → clarify → plan → tasks → analyze → implement）由 Claude **自主**執行、不中途詢問；完成後建立 PR 供審查，不直接推主要分支、不自行合併。
 - `TracePixelsCore` 的邏輯**測試先行**；遮蔽不可逆性必須有自動化測試。
 - 沒有網路程式碼；擷取與標註只留在本機。
 
-功能規格、計畫與任務在 `specs/001-screenshot-capture-annotation/`（`spec.md`、`plan.md`、`research.md`、`tasks.md`、`contracts/`、`quickstart.md`、`verification.md`）。
+每個功能一個 `specs/<編號>-<名稱>/`（`spec.md`、`plan.md`、`research.md`、`data-model.md`、`tasks.md`、`contracts/`、`quickstart.md`、`verification.md`）：001 是擷取與標註的基礎，002 是開啟與匯入外部圖片。後面的功能**增補**前面的，不重複內容；`contracts/` 要兩份一起看。程式碼註解引用的 `FR-`／`SC-` 與手動步驟 `M` 編號跨功能連續（FR-031 起、M7 起在 002）。
+
+Spec Kit 自己的檔案（`.claude/skills/speckit-*`、`.specify/scripts/`、`.specify/templates/`）由 `specify` CLI 管理，不要手改。升級用 `specify integration upgrade claude`，內附的 workflow 要另外跑 `specify workflow add speckit`；憲章與 `specs/` 不受影響。
 
 ## 指令
 
 ```bash
-# 核心邏輯測試（無需螢幕，最快的回饋迴圈）
-cd Packages/TracePixelsCore && swift test
+# 以下都在 repo 根目錄執行
+
+# 核心邏輯測試，略過效能測試（無需螢幕，最快的回饋迴圈，建置後約 5 秒）
+swift test --package-path Packages/TracePixelsCore --skip PerformanceTests
 
 # 單一測試類別或方法
-cd Packages/TracePixelsCore && swift test --filter RedactionTests
-cd Packages/TracePixelsCore && swift test --filter ExportTests/testPNGRoundTripIsLossless
+swift test --package-path Packages/TracePixelsCore --filter RedactionTests
+swift test --package-path Packages/TracePixelsCore --filter ExportTests/testPNGRoundTripIsLossless
 
-# 效能測試（SC-004）；Debug 與 Release 都應通過
-cd Packages/TracePixelsCore && swift test --filter PerformanceTests
-cd Packages/TracePixelsCore && swift test -c release --filter PerformanceTests
+# 效能測試（SC-004、SC-009、SC-012）；Debug 與 Release 都應通過。量的是實際時間，不要和其他建置同時跑
+swift test --package-path Packages/TracePixelsCore --filter PerformanceTests
+swift test --package-path Packages/TracePixelsCore -c release --filter PerformanceTests
 
 # App 單元測試（EditorViewModel、主選單；以 App 為宿主，執行時不會註冊快速鍵與選單列圖示）
-xcodebuild -project TracePixels.xcodeproj -scheme TracePixels \
+# MainMenuTests 比對中文選單標題，在英文環境會失敗，所以固定測試語言
+xcodebuild -project TracePixels.xcodeproj -scheme TracePixels -testLanguage zh-Hant \
   -destination 'platform=macOS' -derivedDataPath build/DerivedData test
 # 單一 App 測試：加上 -only-testing:TracePixelsTests/EditorViewModelTests/testNudgeMovesTheSelectionAndEachNudgeIsOneUndoStep
 
@@ -45,7 +50,9 @@ open build/DerivedData/Build/Products/Debug/TracePixels.app
 log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
 ```
 
-`TracePixelsTests/` 涵蓋不需要螢幕的 App 狀態邏輯（`EditorViewModel`、主選單）；需要螢幕、視窗伺服器或權限的行為（擷取、覆蓋層、拖曳、分享…）以 `specs/001-screenshot-capture-annotation/quickstart.md` 的手動程序驗證。
+`TracePixelsTests/` 涵蓋不需要螢幕的 App 狀態邏輯（`EditorViewModel`、主選單）；需要螢幕、視窗伺服器或權限的行為（擷取、覆蓋層、拖曳、分享…）以各功能 `quickstart.md` 的手動程序驗證（擷取、標註、輸出、資料庫、修飾是 001 的 M1～M6；匯入、Finder 與 Dock 是 002 的 M7～M11），結果記在同目錄的 `verification.md`，沒驗證的項目要照實標明。
+
+測試全部是 XCTest：`swift test` 最後一行的「0 tests in 0 suites」是空的 Swift Testing 執行，結果要看「Executed N tests」。**一般 PR 沒有 CI**（唯一的工作流程是發行用，而且只跑核心測試），開 PR 前要在本機跑完核心與 App 兩組測試。
 
 ## 架構
 
@@ -55,15 +62,18 @@ log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
 
 - **模型**：`Capture`（擷取＋標註＋非破壞性的裁切／縮放／修飾，`schemaVersion` 1）、`Annotation`（`Kind` 十種，座標一律是**影像像素、左上為原點**）、`Style`。`lineWidth`、`fontSize`、遮蔽強度（≥ 8）、`outputScale` 在 setter 與解碼時都夾限。不認得的標註類型解碼時略過但原樣保存（`JSONValue`），儲存時寫回。
 - **`EditingDocument`**：編輯器的可變狀態。快照式復原（不設上限）、`beginGesture`／`endGesture` 把拖曳合併成一步、z 順序、命中測試。`Annotation+Transform`（控制點縮放、平移）與 `DraftShape`（拖曳草稿形狀、Shift 約束）是互動用的純邏輯。
-- **`Renderer`**：畫布與匯出**共用同一份**程式碼（SC-006）。`composite` = 原圖＋標註；`flatten` = composite → 裁切 → 縮放 → 邊框／陰影／圓角；`encode` 輸出 PNG／JPEG。**遮蔽直接重建像素**（`Redaction`）：輸出只取決於各磁磚的平均值，所以不可還原；遮蔽也會蓋住它下方較低層的標註。
-- **`LibraryStore`**（actor）：檔案式資料庫，每個擷取一個 `<UUID>.tracepixelscapture/`（`image.png` 建立後**永不修改**、`document.json`、`thumbnail.jpg`）。原子寫入；`create` 先在 `<UUID>.importing/` 寫齊再一次改名，所以中途失敗不會留下半成品（`list()` 不認 `*.importing`，啟動時 `removeStaleStaging()` 清掉殘留）；損毀或版本較新的項目列為不可用但絕不刪除或覆寫。格式見 `contracts/library-format.md`。
+- **`Renderer`**：畫布與匯出**共用同一份**程式碼（SC-006）。`composite` = 原圖＋標註；`flatten` = composite → 裁切 → 縮放 → 邊框／陰影／圓角；`encode` 輸出 PNG／JPEG。**遮蔽直接重建像素**（`Redaction`）：輸出只取決於各磁磚的平均值，所以不可還原；遮蔽也會蓋住它下方較低層的標註。合成一律是 8 位元 sRGB：匯入的 Display P3 圖片在資料庫裡保留原色彩空間，但畫布與匯出會轉成 sRGB。
+- **`LibraryStore`**（actor）：檔案式資料庫，每個擷取一個 `<UUID>.tracepixelscapture/`（`image.png` 建立後**永不修改**、`document.json`、`thumbnail.jpg`）。原子寫入；`create` 先在 `<UUID>.importing/` 寫齊再一次改名，所以中途失敗不會留下半成品（`list()` 不認 `*.importing`，啟動時 `removeStaleStaging()` 清掉殘留）；損毀或版本較新的項目列為不可用但絕不刪除或覆寫。`save` 只寫 `document.json`，所以縮圖永遠是未標註的原圖。格式見兩份 `contracts/library-format.md`（002 增補 `imported` 來源與暫存目錄）。
 - **匯入外部圖片**（功能 002）：`ImageIO` 讀取在 `ImageImporter`（解碼前先用屬性檢查尺寸上限 16384 邊／200 百萬像素、套用 EXIF 方向、保留 alpha 與色彩空間、動態圖只取第 0 格、PNG 額外檢查 IEND），批次在 `LibraryImporter`（單檔失敗不中斷、可取消），彙總規則在 `ImportReport`（開編輯器上限 5、最多列 8 筆失敗）。來源記為 `CaptureSource.imported(fileName:)`，`schemaVersion` 仍是 1（舊版讀到未知來源會當作 `region`）。原檔唯讀，資料庫保有自己的副本。
 - 跨 actor 的 `CGImage` 用 `SendableImage` 包裝。
 
 ### App
 
+- **組裝**：`main.swift` → `AppDelegate` 建立各協調器並持有視窗；共用服務（`Preferences`、`LibraryStore`、`ActivationPolicyManager`）在 `AppEnvironment.shared`。
 - **擷取流程**：`GlobalHotKey`（Carbon，不需輔助使用權限）／選單列 → `CaptureCoordinator`（檢查權限 → `CaptureOverlayController` 每顯示器一個覆蓋層視窗 → `CaptureService` 以 ScreenCaptureKit 擷取 → `LibraryStore.create` → 開編輯器／複製／儲存）。座標換算在核心的 `CaptureGeometry`（可測試）；選取限制在拖曳起點所在的顯示器。覆蓋層自己的視窗 ID 擷取時要排除。
 - **編輯器**：每個擷取一個視窗（`EditorWindowRegistry` 保證同一擷取只開一個）。`EditorViewModel` 持有 `EditingDocument` 與選取／工具／樣式，每次變更重新 `Renderer.composite` 並顯示；`CanvasView`（`NSView`，翻轉座標）把滑鼠事件交給 `ToolController`／`SelectionController`；屬性面板與工具列是 SwiftUI。`AutosaveController` 0.5 秒去抖動寫回資料庫，視窗關閉與結束應用程式時同步保存，所以沒有「未儲存」狀態。
+- **選單動作**：App 層動作（擷取、開啟、匯入、資料庫、偏好設定）走 `AppMenuActions` 協定，直接指定 target；編輯器動作以字串 selector（`Selector(("saveAs:"))`）沿 responder chain 送到 `EditorWindowController`，**打錯字編譯不會報錯**。單鍵工具快速鍵在 `CanvasView.keyDown` 處理，不放選單的 key equivalent，以免文字輸入時被攔截。每個工具與動作都要有選單項目（FR-028，`MainMenuTests` 把關）。
+- **資料庫變更通知**：`LibraryStore` 自己不發通知；在 App 端新增、刪除或清除項目後要發 `.libraryDidChange`，資料庫視窗與偏好設定的用量才會更新。
 - **匯入入口**：選單列／主選單「開啟圖片…」（⌘O，匯入並開編輯器）、「匯入…」（⇧⌘I，只匯入）、資料庫視窗的按鈕與 `dropDestination`、`application(_:open:)`（Finder「打開方式」與 Dock 拖放）都呼叫 `ImportCoordinator`（顯示檔案選擇視窗、超過 1 秒才出現的 `ImportProgressPanel`、依 `ImportReport` 開編輯器與顯示單一彙總 `NSAlert`）。`Config/Info-DocumentTypes.plist` 以 `INFOPLIST_FILE` 與自動產生的 Info.plist 合併，宣告 `public.image` 的 `Alternate` 開啟方式（不搶預設程式）；它刻意放在 `TracePixels/` 同步群組之外，否則會被當成資源複製。
 - **Dock 圖示**：`LSUIElement` 為真；`ActivationPolicyManager` 只在有**編輯器或資料庫**視窗時切到 `.regular`（FR-029），全關後切回 `.accessory`；偏好設定與權限說明視窗不觸發。
 - 偏好設定存 `UserDefaults`（`Preferences`）。**不啟用 App Sandbox**，啟用 Hardened Runtime，ad-hoc 簽署。
@@ -82,4 +92,4 @@ log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
 - **開發時別與已安裝的版本同時執行**：`/Applications/TracePixels.app` 若正在執行，`open` 開發版會與它共用 bundle id（全域快速鍵、選單列圖示都會衝突）。驗證前先結束已安裝的版本。
 - **App 圖示**由 `scripts/make-app-icon.swift`（CoreGraphics 向量繪製，每個尺寸各自渲染）產生，輸出就是 `Assets.xcassets/AppIcon.appiconset/` 的 PNG：要改圖示就改腳本再重跑 `swift scripts/make-app-icon.swift TracePixels/Resources/Assets.xcassets/AppIcon.appiconset`，不要手改 PNG。選單列圖示是 SF Symbol（`camera.viewfinder`，樣板圖），與 App 圖示無關。
 - **發行**由 `.github/workflows/release.yml` 負責：推送 `v<主>.<次>.<修>` 標籤 → 跑核心測試、建置 Universal Release、以 `scripts/make-dmg.sh` 打包、發布到 GitHub Release（0.x 標為預覽版）。版本號取自標籤（覆寫 `MARKETING_VERSION`），組建號取自 `run_number`。修改工作流程的 PR 與手動觸發只建置、上傳成品並演練下載與校驗，不建立 Release（發布步驟以 `github.ref_type == 'tag'` 把關）。簽章仍是 ad-hoc、**未公證**（下載者要在「隱私權與安全性」按「仍要打開」）；若要公證需另加 Developer ID 憑證與 secrets，不在目前範圍。要在本機驗證打包，照工作流程的指令跑 `xcodebuild`（`ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO`）再執行 `scripts/make-dmg.sh`。
-- 新增或修改字串後，記得同步 `quickstart.md` 的手動驗證步驟與 `verification.md`。
+- 新增或修改字串後，記得同步對應功能的 `quickstart.md` 手動驗證步驟與 `verification.md`。
