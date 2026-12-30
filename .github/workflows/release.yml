@@ -57,7 +57,7 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "label=$label" >> "$GITHUB_OUTPUT"
-          echo "版本：$version　成品：TracePixels-$label"
+          echo "版本：${version}，成品：TracePixels-${label}"
 
       - name: 工具鏈版本
         run: |
