@@ -18,7 +18,9 @@ struct DragExportHandle: NSViewRepresentable {
 
 final class DragSourceNSView: NSView, NSDraggingSource {
     var payload: (() -> (item: NSPasteboardItem, preview: NSImage)?)?
-    private let icon = NSImage(systemSymbolName: "hand.draw", accessibilityDescription: String(localized: "拖曳匯出"))
+    /// 自行繪製的樣板圖不會自動套色（永遠是黑色），所以指定會隨外觀改變的文字色。
+    private let icon = NSImage(systemSymbolName: "hand.draw", accessibilityDescription: String(localized: "拖曳匯出"))?
+        .withSymbolConfiguration(.init(paletteColors: [.labelColor]))
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)

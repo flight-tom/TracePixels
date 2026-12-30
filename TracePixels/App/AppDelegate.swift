@@ -2,6 +2,7 @@ import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate, AppMenuActions {
     private let environment = AppEnvironment.shared
+    private var appearanceController: AppearanceController?
     private var statusItemController: StatusItemController?
     private var hotKeyController: HotKeyController?
     private var coordinator: CaptureCoordinator?
@@ -16,6 +17,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, AppMenuActions {
         // 單元測試以本 App 為宿主：不要在測試時註冊全域快速鍵、選單列圖示與主選單。
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         MainActor.assumeIsolated {
+            // 必須在建立任何視窗之前（FR-052）。
+            appearanceController = AppearanceController(preferences: environment.preferences)
             let editors = EditorWindowRegistry(environment: environment)
             self.editors = editors
             self.importCoordinator = ImportCoordinator(library: environment.library, editors: editors)

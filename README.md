@@ -17,7 +17,7 @@ TracePixels lives in the menu bar, is written entirely in Swift on Apple's own f
 - **Non-destructive by design.** Your original capture is never modified. Cropping, resizing, borders, shadows, and rounded corners are applied only when you export.
 - **A library of past captures.** Every capture is saved automatically. Reopen any of them later and keep editing; nothing is ever deleted unless you delete it.
 - **Private by default.** No accounts, no cloud, no analytics, no network access.
-- **Made for the Mac.** Light and dark appearance, English and Traditional Chinese, VoiceOver support, and keyboard access to every tool and action.
+- **Made for the Mac.** Light and dark appearance (follow the system or pick one), English and Traditional Chinese, VoiceOver support, and keyboard access to every tool and action.
 
 ## What the output looks like
 
@@ -169,7 +169,7 @@ Open **Settings…** with `⌘,` or from the menu bar icon.
 
 | Tab | What you can change |
 |-----|---------------------|
-| **General** | Launch at login (off by default). |
+| **General** | Appearance (System, Light, or Dark; follows the system by default) and launch at login (off by default). |
 | **Capture** | The global capture shortcut, what happens after a capture (open in editor, copy to clipboard, save to the default folder), whether to include the mouse cursor, whether to include the window shadow when capturing a window, and the default save folder. |
 | **Export** | The default format (PNG or JPEG) and the JPEG quality (default 90%). |
 | **Library** | How much space the library uses, and manual clean-up of old captures. |

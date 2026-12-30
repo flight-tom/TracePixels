@@ -32,6 +32,7 @@ enum SaveFormat: String, Codable, CaseIterable {
 final class Preferences: ObservableObject {
     private let defaults: UserDefaults
 
+    @Published var appearance: AppearanceMode { didSet { defaults.set(appearance.rawValue, forKey: Key.appearance) } }
     @Published var hotKey: HotKeyCombo { didSet { store(hotKey, for: Key.hotKey) } }
     @Published var afterCapture: AfterCaptureActions { didSet { defaults.set(afterCapture.rawValue, forKey: Key.afterCapture) } }
     @Published var saveFolder: URL { didSet { defaults.set(saveFolder.path, forKey: Key.saveFolder) } }
@@ -44,6 +45,7 @@ final class Preferences: ObservableObject {
     @Published var defaultStyles: [String: Style] { didSet { store(defaultStyles, for: Key.defaultStyles) } }
 
     private enum Key {
+        static let appearance = "appearance"
         static let hotKey = "hotKey"
         static let afterCapture = "afterCapture"
         static let saveFolder = "saveFolder"
@@ -62,6 +64,7 @@ final class Preferences: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        appearance = defaults.string(forKey: Key.appearance).flatMap(AppearanceMode.init(rawValue:)) ?? .system
         hotKey = Self.load(HotKeyCombo.self, from: defaults, key: Key.hotKey) ?? .default
         afterCapture = defaults.object(forKey: Key.afterCapture) == nil
             ? [.openEditor]
