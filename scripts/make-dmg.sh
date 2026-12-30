@@ -1,5 +1,6 @@
 #!/bin/bash
 # 把建置好的 TracePixels.app 包成 DMG：`scripts/make-dmg.sh <TracePixels.app> <版本> <輸出資料夾>`
+# <版本> 只用在檔名，可以是 0.1.0，也可以是 git describe 的結果（0.1.0-18-g36accc3）
 # 只用 macOS 內建的 ditto／hdiutil／shasum；CI 與本機用同一份腳本。
 # 輸出：<輸出資料夾>/TracePixels-<版本>.dmg 與同名的 .sha256
 set -euo pipefail
