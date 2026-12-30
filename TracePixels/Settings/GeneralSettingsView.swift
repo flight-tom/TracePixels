@@ -1,21 +1,33 @@
 import ServiceManagement
 import SwiftUI
 
-/// 偏好設定的「一般」分頁：登入時啟動（預設關閉，FR-029）。
+/// 偏好設定的「一般」分頁：外觀（FR-050）與登入時啟動（預設關閉，FR-029）。
 struct GeneralSettingsView: View {
     @ObservedObject var preferences: Preferences
     @State private var message: String?
 
     var body: some View {
         Form {
-            Toggle("登入時啟動", isOn: Binding(
-                get: { preferences.launchAtLogin },
-                set: { setLaunchAtLogin($0) }))
-            Text("開啟後，登入 Mac 時 TracePixels 會自動在選單列待命。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            if let message {
-                Text(message).font(.callout).foregroundStyle(.orange)
+            Section {
+                Picker("外觀", selection: $preferences.appearance) {
+                    ForEach(AppearanceMode.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Text("只改變 TracePixels 的介面，不影響擷取與匯出的影像。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                Toggle("登入時啟動", isOn: Binding(
+                    get: { preferences.launchAtLogin },
+                    set: { setLaunchAtLogin($0) }))
+                Text("開啟後，登入 Mac 時 TracePixels 會自動在選單列待命。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if let message {
+                    Text(message).font(.callout).foregroundStyle(.orange)
+                }
             }
         }
         .formStyle(.grouped)

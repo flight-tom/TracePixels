@@ -13,7 +13,7 @@ TracePixels 是原生 macOS 的截圖與標註工具（Swift、Xcode 專案、�
 - `TracePixelsCore` 的邏輯**測試先行**；遮蔽不可逆性必須有自動化測試。
 - 沒有網路程式碼；擷取與標註只留在本機。
 
-每個功能一個 `specs/<編號>-<名稱>/`（`spec.md`、`plan.md`、`research.md`、`data-model.md`、`tasks.md`、`contracts/`、`quickstart.md`、`verification.md`）：001 是擷取與標註的基礎，002 是開啟與匯入外部圖片。後面的功能**增補**前面的，不重複內容；`contracts/` 要兩份一起看。程式碼註解引用的 `FR-`／`SC-` 與手動步驟 `M` 編號跨功能連續（FR-031 起、M7 起在 002）。
+每個功能一個 `specs/<編號>-<名稱>/`（`spec.md`、`plan.md`、`research.md`、`data-model.md`、`tasks.md`、`contracts/`、`quickstart.md`、`verification.md`）：001 是擷取與標註的基礎，002 是開啟與匯入外部圖片，003 是外觀模式切換。後面的功能**增補**前面的，不重複內容；`contracts/` 要兩份一起看。程式碼註解引用的 `FR-`／`SC-` 與手動步驟 `M` 編號跨功能連續（FR-031～049、M7～M11 在 002，FR-050 起、M12 在 003）。
 
 Spec Kit 自己的檔案（`.claude/skills/speckit-*`、`.specify/scripts/`、`.specify/templates/`）由 `specify` CLI 管理，不要手改。升級用 `specify integration upgrade claude`，內附的 workflow 要另外跑 `specify workflow add speckit`；憲章與 `specs/` 不受影響。
 
@@ -50,7 +50,7 @@ open build/DerivedData/Build/Products/Debug/TracePixels.app
 log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
 ```
 
-`TracePixelsTests/` 涵蓋不需要螢幕的 App 狀態邏輯（`EditorViewModel`、主選單）；需要螢幕、視窗伺服器或權限的行為（擷取、覆蓋層、拖曳、分享…）以各功能 `quickstart.md` 的手動程序驗證（擷取、標註、輸出、資料庫、修飾是 001 的 M1～M6；匯入、Finder 與 Dock 是 002 的 M7～M11），結果記在同目錄的 `verification.md`，沒驗證的項目要照實標明。
+`TracePixelsTests/` 涵蓋不需要螢幕的 App 狀態邏輯（`EditorViewModel`、主選單）；需要螢幕、視窗伺服器或權限的行為（擷取、覆蓋層、拖曳、分享…）以各功能 `quickstart.md` 的手動程序驗證（擷取、標註、輸出、資料庫、修飾是 001 的 M1～M6；匯入、Finder 與 Dock 是 002 的 M7～M11；外觀是 003 的 M12），結果記在同目錄的 `verification.md`，沒驗證的項目要照實標明。
 
 測試全部是 XCTest：`swift test` 最後一行的「0 tests in 0 suites」是空的 Swift Testing 執行，結果要看「Executed N tests」。**一般 PR 沒有 CI**（唯一的工作流程是發行用，而且只跑核心測試），開 PR 前要在本機跑完核心與 App 兩組測試。
 
@@ -76,6 +76,7 @@ log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
 - **資料庫變更通知**：`LibraryStore` 自己不發通知；在 App 端新增、刪除或清除項目後要發 `.libraryDidChange`，資料庫視窗與偏好設定的用量才會更新。
 - **匯入入口**：選單列／主選單「開啟圖片…」（⌘O，匯入並開編輯器）、「匯入…」（⇧⌘I，只匯入）、資料庫視窗的按鈕與 `dropDestination`、`application(_:open:)`（Finder「打開方式」與 Dock 拖放）都呼叫 `ImportCoordinator`（顯示檔案選擇視窗、超過 1 秒才出現的 `ImportProgressPanel`、依 `ImportReport` 開編輯器與顯示單一彙總 `NSAlert`）。`Config/Info-DocumentTypes.plist` 以 `INFOPLIST_FILE` 與自動產生的 Info.plist 合併，宣告 `public.image` 的 `Alternate` 開啟方式（不搶預設程式）；它刻意放在 `TracePixels/` 同步群組之外，否則會被當成資源複製。
 - **Dock 圖示**：`LSUIElement` 為真；`ActivationPolicyManager` 只在有**編輯器或資料庫**視窗時切到 `.regular`（FR-029），全關後切回 `.accessory`；偏好設定與權限說明視窗不觸發。
+- **外觀**：`AppearanceController` 把偏好設定的「跟隨系統／淺色／深色」設到 `NSApp.appearance`，所有視窗都繼承，新視窗不必處理；它要在建立任何視窗之前建立。介面一律用系統動態顏色。自行以 `NSImage.draw` 繪製的 SF Symbol 不會自動套色（永遠是黑色），要像 `DragSourceView` 一樣指定 `paletteColors`。
 - 偏好設定存 `UserDefaults`（`Preferences`）。**不啟用 App Sandbox**，啟用 Hardened Runtime，ad-hoc 簽署。
 
 ## 注意事項
@@ -87,6 +88,8 @@ log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
 - **`NSTextView` 的 Esc 對應 `complete:`**，不是 `cancelOperation:`；文字就地編輯的委派兩個都要接。
 - **CoreGraphics 字形快取**：同字型與大小的第一次繪製與之後的邊緣像素有細微差異。比對渲染結果的測試要先渲染一次再比。
 - **開發時的螢幕擷取權限**：ad-hoc 簽署的 build 每次重新建置後，macOS 可能要求重新授權；擷取空白或被拒絕時，到「系統設定 › 隱私權與安全性 › 螢幕與系統音訊錄製」移除舊項目後重新授權。在沒有此權限的環境（例如本機 CI、沙箱 shell）無法驗證覆蓋層與實際擷取。
+- **專案放在外接磁碟時**：改過程式碼後，App 測試可能卡在啟動，最後報「The test runner hung before establishing connection」。程序卡在 `dyld` 開啟檔案（還沒進 `main`），看起來是簽章變了，macOS 在等人允許存取外接磁碟。把 `-derivedDataPath` 改到內建磁碟（例如 `/tmp/TracePixels-DD`）即可。
+- **不碰真實資料地執行 App**：`open -n -a <TracePixels.app> --env CFFIXED_USER_HOME=<暫存目錄> [圖片] --args -appearance dark`。資料庫會導向暫存目錄；`-appearance` 這類參數只覆寫這次執行的偏好設定，不會寫回。
 - **匯入的效能特性**：匯入時的成本幾乎全在 `image.png` 的 PNG 編碼（ImageIO 沒有壓縮等級選項，濾波器選項只省約 30%）。可壓縮的截圖類 12 百萬像素約 0.1 秒；近乎雜訊的 12 百萬像素照片約 1.7 秒、輸出約 30 MB。SC-009 因此分兩層（截圖 1 秒、照片 3 秒），照片情境靠超過 1 秒才出現的進度面板承接。不要為此自己寫 PNG 編碼器（見 `specs/002-open-import-external-images/research.md` D-18）。
 - **ImageIO 對截斷檔很寬鬆**：被截斷的 PNG／JPEG 仍會解出（缺的部分補空白）並回報成功。目前只對 PNG 檢查 IEND 結尾；JPEG 常有合法的結尾雜訊，加同樣的檢查會誤殺好檔案。
 - **開發時別與已安裝的版本同時執行**：`/Applications/TracePixels.app` 若正在執行，`open` 開發版會與它共用 bundle id（全域快速鍵、選單列圖示都會衝突）。驗證前先結束已安裝的版本。

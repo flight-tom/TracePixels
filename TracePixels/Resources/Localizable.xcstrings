@@ -365,6 +365,17 @@
         }
       }
     },
+    "只改變 TracePixels 的介面，不影響擷取與匯出的影像。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes only the TracePixels interface, not your captures or exported images."
+          }
+        }
+      }
+    },
     "圖片過大（%lld × %lld 像素）" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -372,6 +383,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Image too large (%lld × %lld pixels)"
+          }
+        }
+      }
+    },
+    "外觀" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
           }
         }
       }
@@ -1159,6 +1181,28 @@
         }
       }
     },
+    "深色" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        }
+      }
+    },
+    "淺色" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        }
+      }
+    },
     "清除 %lld 天前的擷取" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1641,6 +1685,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The library is empty"
+          }
+        }
+      }
+    },
+    "跟隨系統" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
           }
         }
       }

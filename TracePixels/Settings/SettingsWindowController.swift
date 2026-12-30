@@ -41,7 +41,8 @@ private struct SettingsRootView: View {
             LibrarySettingsView(library: library)
                 .tabItem { Label("資料庫", systemImage: "photo.on.rectangle") }
         }
-        .frame(width: 520)
+        // 高度要明確指定：`Form` 可捲動，沒有自己的高度，否則視窗會縮到只剩分頁列、看不到內容。
+        .frame(width: 520, height: 510)
         .padding(20)
     }
 }
