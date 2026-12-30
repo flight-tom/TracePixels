@@ -6,6 +6,12 @@ Capture a region, a window, or a whole display with one shortcut. Mark it up wit
 
 TracePixels lives in the menu bar, is written entirely in Swift on Apple's own frameworks, and has no network code at all.
 
+## Watch the tutorial
+
+A two-minute tour of capturing, annotating, redacting, and sharing, with English narration and subtitles:
+
+https://github.com/user-attachments/assets/348b2ea6-c5e2-4c97-ad26-9159cb8a1344
+
 ## Highlights
 
 - **Three capture modes.** Drag a region, click a window (even one that is partly covered), or grab a whole display. Captures are taken at your display's native pixel resolution.
