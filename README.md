@@ -16,9 +16,18 @@ Click the picture to watch the promo on [YouTube](https://youtu.be/WK_tK6d9vMQ).
 
 ## Watch the tutorial
 
-A two-minute tour of capturing, annotating, redacting, and sharing, with English narration and subtitles (also on [YouTube](https://youtu.be/gh-9ra7YQvY)):
+A two-minute tour of capturing, annotating, redacting, and sharing, with English narration and subtitles.
+
+[![Watch the TracePixels tutorial on YouTube](materials/tutorial/tracepixels-tutorial-poster.png)](https://youtu.be/gh-9ra7YQvY)
+
+Click the picture to watch the tutorial on [YouTube](https://youtu.be/gh-9ra7YQvY), or play it right here:
+
+<details>
+<summary>Play the tutorial on this page</summary>
 
 https://github.com/user-attachments/assets/348b2ea6-c5e2-4c97-ad26-9159cb8a1344
+
+</details>
 
 ## Highlights
 
