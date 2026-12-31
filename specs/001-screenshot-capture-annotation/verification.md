@@ -24,7 +24,7 @@
 | FR-028 所有動作都有選單項目、快速鍵不重複 | `MainMenuTests`（App 單元測試） |
 | 匯出尺寸算式與 `flatten` 一致 | `FinishAndCropTests`（25 種裁切／縮放／修飾組合）、`EditorViewModelTests` |
 | 檢視模型狀態邏輯（文字結束編輯、工具樣式、選取、微調、順序） | `EditorViewModelTests`（18） |
-| FR-011、FR-012 標註編輯與復原 | `EditingDocumentTests`（16）、`AnnotationTransformTests`（8）、`DraftShapeTests`（5） |
+| FR-011、FR-012 標註編輯與復原 | `EditingDocumentTests`（16）、`AnnotationTransformTests`（8）、`DraftShapeTests`（5）；鍵盤與選單的路徑在 App 端的 `EditorWindowTests`（7），見第 6 節 |
 | FR-013、SC-005 遮蔽不可逆 | `RedactionTests`（8）：磁磚內部細節不同但平均值相同的兩張圖，遮蔽後區域內逐像素相同；強度下限 8；遮蔽也蓋住下層標註 |
 | SC-006 畫面與匯出一致 | `RendererTests`（10）：`draw`／`composite`／`flatten` 逐像素相同 |
 | FR-002 區域換算（多螢幕、夾限在起點所在顯示器） | `CaptureGeometryTests`（13，含擷取倍率必須取自顯示器、不可由像素反推） |
@@ -86,3 +86,18 @@
 
 - **外觀（T071）**：硬編碼顏色只出現在覆蓋在使用者內容之上的層（擷取覆蓋層的加暗與讀數、畫布的裁切加暗與控制點）以及邊框預設色的資料值；介面外框使用系統動態顏色與材質。
 - **無障礙（T069）**：工具列、模式列、資料庫項目、拖曳把手與分享按鈕皆有 `accessibilityLabel`；畫布以 `NSAccessibilityElement` 公開標註清單（由上到下、按下即選取）；所有工具與動作皆有選單項目。
+
+## 6. 修正紀錄
+
+### 2026-12-31：編輯器的 `⌘Z` 與文字編輯後的焦點（v0.2.0 以前的版本都有）
+
+第 2 節的「復原」當時沒有註明是否經過 `⌘Z`；這次實測發現鍵盤與選單的路徑從來沒有作用。
+
+| 問題 | 原因 | 修正 |
+|---|---|---|
+| 選單與 `⌘Z`／`⇧⌘Z` 的復原、重做沒有作用（FR-012） | `NSWindow` 自己實作了 `undo:`／`redo:`，在回應鏈中排在 `EditorWindowController` 前面 | `EditorWindow` 覆寫後轉交給文件 |
+| 輸入過文字後按 `⌘Z` 可能當機 | 輸入框把復原登記在視窗的 `undoManager`，輸入框移除後紀錄變成懸空 | 輸入框用自己的 `UndoManager` |
+| 輸入文字後按 `Esc`，單鍵工具快速鍵沒有反應 | 移除輸入框後，焦點落在視窗而不是畫布 | `Esc` 結束時把焦點交還畫布 |
+
+- **已驗證**：`EditorWindowTests` 7 項，以真正的編輯器視窗（不顯示）沿回應鏈送出動作。修正前，復原、重做、懸空紀錄與焦點的檢查都失敗；修正後全部通過。App 測試共 39 項、核心測試 174 項通過。
+- [ ] **尚未驗證**：在顯示中的 App 用實體鍵盤操作（quickstart 的 M2 第 3、6、7 步）。
