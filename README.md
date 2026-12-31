@@ -2,13 +2,21 @@
 
 **A fast, native screenshot and annotation tool for macOS.**
 
+[![Latest release](https://img.shields.io/github/v/release/flight-tom/TracePixels?include_prereleases&label=latest%20release)](https://github.com/flight-tom/TracePixels/releases)
+
 Capture a region, a window, or a whole display with one shortcut. Mark it up with arrows, text, step markers, highlights, and *irreversible* blur or pixelation. Then copy, save, drag, or share the result. Everything stays on your Mac.
 
 TracePixels lives in the menu bar, is written entirely in Swift on Apple's own frameworks, and has no network code at all.
 
+## See it in 30 seconds
+
+[![Watch the TracePixels promo video on YouTube](materials/promo/tracepixels-promo-poster.png)](https://youtu.be/WK_tK6d9vMQ)
+
+Click the picture to watch the promo on [YouTube](https://youtu.be/WK_tK6d9vMQ).
+
 ## Watch the tutorial
 
-A two-minute tour of capturing, annotating, redacting, and sharing, with English narration and subtitles:
+A two-minute tour of capturing, annotating, redacting, and sharing, with English narration and subtitles (also on [YouTube](https://youtu.be/gh-9ra7YQvY)):
 
 https://github.com/user-attachments/assets/348b2ea6-c5e2-4c97-ad26-9159cb8a1344
 
@@ -36,7 +44,7 @@ The two images below are rendered by TracePixels' exporter from a synthetic test
 ## Requirements
 
 - macOS 14 (Sonoma) or later
-- Xcode 26 or later to build from source (built with Xcode 27.1 locally and Xcode 26.6 in CI; older Xcode versions have not been tried)
+- Xcode 26 or later to build from source (built with Xcode 27.3 locally and Xcode 26.6 in CI; older Xcode versions have not been tried)
 - The **Screen & System Audio Recording** permission, requested the first time you capture
 
 ## Install
@@ -194,7 +202,7 @@ To see the version you are running, the license, and more about [DOWAY](https://
 | `⌘,` | Settings |
 | `⌘Z` / `⇧⌘Z` | Undo / redo |
 | `⌘C` | Copy the image (or the selected text while editing text) |
-| `⌘X` / `⌘V` / `⌘A` | Cut / paste / select all while editing text |
+| `⌘X` / `⌘V` / `⌘A` | Cut / paste / select all while editing text (in builds newer than 0.3.0) |
 | `⇧⌘S` | Save As… |
 | `⌫` | Delete the selected annotation |
 | `⌘+` / `⌘-` / `⌘0` | Zoom in / zoom out / fit to window |
@@ -260,9 +268,10 @@ xcodebuild -project TracePixels.xcodeproj -scheme TracePixels -testLanguage zh-H
 ```text
 TracePixels.xcodeproj/      Xcode project (file-system synchronized groups)
 TracePixels/                App: capture, editor, library, settings
-TracePixelsTests/           App unit tests (editor view model, main menu)
+TracePixelsTests/           App unit tests (editor, capture overlay keys, menus, appearance, About window, import messages)
 Packages/TracePixelsCore/   Core package: model, undo, rendering, redaction, export, library
 scripts/                    App icon generator and DMG packaging script
+materials/                  Promo and tutorial video sources (not part of the build)
 .github/workflows/          Build and release workflow (build, package, publish)
 specs/                      Specification, plan, tasks, contracts, and verification notes
 .specify/                   Spec Kit configuration and the project constitution
@@ -272,21 +281,23 @@ specs/                      Specification, plan, tasks, contracts, and verificat
 
 GitHub Actions (`.github/workflows/release.yml`) builds every update to `master`: it runs the core tests, builds a Universal Release app, and packages it as a DMG with a `.sha256` file. To get one, open the run on the [Actions page](https://github.com/flight-tom/TracePixels/actions/workflows/release.yml) and download it from **Artifacts** (you need to be signed in to GitHub, and artifacts expire after 90 days).
 
-The file name says which commit it came from: `TracePixels-0.1.0-18-g36accc3.dmg` is 18 commits after `v0.1.0`, at commit `36accc3`. These are development builds; most people should use the [Releases page](https://github.com/flight-tom/TracePixels/releases) instead.
+The file name says which commit it came from: `TracePixels-0.3.0-7-g229d04e.dmg` is 7 commits after `v0.3.0`, at commit `229d04e`. These are development builds; most people should use the [Releases page](https://github.com/flight-tom/TracePixels/releases) instead.
 
 ### Publishing a release
 
 The same workflow publishes releases. Pushing a tag named `v<major>.<minor>.<patch>` runs the core tests, builds a Universal Release app, packages it with `scripts/make-dmg.sh`, and attaches `TracePixels-<version>.dmg` and its `.sha256` to a new GitHub Release (versions below 1.0 are marked as pre-releases).
 
 ```bash
-git tag v0.1.0 && git push origin v0.1.0
+git tag v0.3.1 && git push origin v0.3.1
 ```
 
 You can also run `scripts/make-dmg.sh <TracePixels.app> <version> <output folder>` locally to package a build you made yourself.
 
 ### Project status
 
-TracePixels is an early release. The core logic (model, undo, rendering, redaction, export, library, import, geometry) is covered by automated tests, and a rendering budget of 33 ms per frame for a 5K image with 100 annotations is enforced by a test. The parts that need a real screen or a real person, such as the capture overlay, capturing a window that is partly covered, the global shortcut, the file picker, drag-and-drop, opening files from Finder, sharing, and VoiceOver, have **not** been fully verified yet. Each feature folder under [`specs/`](specs/) has a `verification.md` that says exactly what has and has not been checked, and a `quickstart.md` with the manual test procedure.
+TracePixels is an early release. The core logic (model, undo, rendering, redaction, export, library, import, geometry) is covered by automated tests, and a rendering budget of 33 ms per frame for a 5K image with 100 annotations is enforced by a test. The main flows have also been checked by hand on a real Mac: the global shortcut; capturing a region, a window (even a partly covered one), and each of three displays; keyboard undo, redo, and text editing; and importing through the file picker, drag-and-drop, Finder, and the Dock.
+
+Some parts have **not** been fully verified yet, including displays with different scale factors, the window shadow option, dragging an export into another app, the share menu, dragging images from a web browser, launch at login, and listening to VoiceOver. Each feature folder under [`specs/`](specs/) has a `verification.md` that says exactly what has and has not been checked, and a `quickstart.md` with the manual test procedure.
 
 Known limitations: builds are ad-hoc signed (distribution would need a Developer ID signature and notarization), the app is not sandboxed, and the minimum supported macOS is 14.
 

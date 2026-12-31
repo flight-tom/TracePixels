@@ -4,9 +4,10 @@
 
 | 檔案 | 內容 |
 |---|---|
-| `promo/tracepixels-promo.mp4` | 宣傳短片，29.5 秒，1920×1080、60 fps，英文旁白與字幕 |
+| `promo/tracepixels-promo.mp4` | [宣傳短片](https://youtu.be/WK_tK6d9vMQ)的原檔，29.5 秒，1920×1080、60 fps，英文旁白與字幕 |
 | `promo/tracepixels-promo.en.srt` | 宣傳短片的英文字幕（畫面上已經有字幕，這份給 YouTube 上傳用） |
 | `promo/tracepixels-promo-thumbnail.png` | 宣傳短片縮圖，1280×720 |
+| `promo/tracepixels-promo-poster.png` | README 用的縮圖，在上面那張加了播放鈕（GitHub 不能內嵌 YouTube 播放器，所以用圖片連過去） |
 | `promo/source/` | 宣傳短片的製作程式與旁白 |
 | `tutorial/tracepixels-tutorial-master.mp4` | [教學影片](https://youtu.be/gh-9ra7YQvY)的高畫質原檔；README 內嵌的是壓縮到 10 MB 以下的版本 |
 | `tutorial/tracepixels-tutorial.en.srt`、`tutorial/tracepixels-tutorial-thumbnail.jpg`、`tutorial/narration.py` | 教學影片的英文字幕、縮圖與旁白稿 |
@@ -42,6 +43,7 @@ python timing.py && python audio.py
 node render.mjs --at 2.6,12.4,28 build
 node render.mjs build/video.mkv 2 && ./encode.sh build/video.mkv ../tracepixels-promo.mp4
 node shot.mjs thumb.html 1280 720 1 ../tracepixels-promo-thumbnail.png
+node shot.mjs poster.html 1280 720 1 ../tracepixels-promo-poster.png   # 要在上一行之後
 ```
 
 改旁白文字時改 `lines.json`；`timing.py` 會依每個字的時間重排畫面，但總長要維持在 30 秒以內。
