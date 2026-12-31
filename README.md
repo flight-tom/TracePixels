@@ -180,6 +180,8 @@ Open **Settings…** with `⌘,` or from the menu bar icon.
 | **Export** | The default format (PNG or JPEG) and the JPEG quality (default 90%). |
 | **Library** | How much space the library uses, and manual clean-up of old captures. |
 
+To see the version you are running, the license, and more about [DOWAY](https://www.doway.com.tw), choose **About TracePixels** from the menu bar icon. That window is in English regardless of the interface language.
+
 ## Keyboard shortcuts
 
 | Shortcut | Action |
@@ -298,3 +300,5 @@ Copyright (C) 2026 Tom Tang.
 TracePixels is free software, released under the **GNU General Public License, version 3** (SPDX: `GPL-3.0-only`). The full text is in [`LICENSE`](LICENSE).
 
 In short (this is a summary, not legal advice; the license text is what governs): you may use, study, modify, and redistribute TracePixels. If you distribute it, a modified version of it, or a program that incorporates its code, such as the `TracePixelsCore` package, you must do so under the same license and make the corresponding source code available. TracePixels comes with no warranty.
+
+The [DOWAY](https://www.doway.com.tw) name and logo (`DOWAYLogo.imageset`) are not covered by this license.

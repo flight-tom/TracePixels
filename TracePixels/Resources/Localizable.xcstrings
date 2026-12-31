@@ -1920,6 +1920,17 @@
         }
       }
     },
+    "關於 TracePixels" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About TracePixels"
+          }
+        }
+      }
+    },
     "關閉視窗" : {
       "extractionState" : "manual",
       "localizations" : {

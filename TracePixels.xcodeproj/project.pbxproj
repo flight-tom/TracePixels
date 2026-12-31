@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		A10000000000000000000003 /* TracePixelsCore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000020 /* TracePixelsCore */; };
 		A10000000000000000000030 /* TracePixelsCore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000050 /* TracePixelsCore */; };
+		A10000000000000000000061 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000060 /* LICENSE */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -25,6 +26,7 @@
 		A10000000000000000000001 /* TracePixels.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TracePixels.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000002 /* TracePixels.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TracePixels.entitlements; sourceTree = "<group>"; };
 		A10000000000000000000041 /* TracePixelsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TracePixelsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000060 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -66,6 +68,7 @@
 				A10000000000000000000004 /* TracePixels */,
 				A10000000000000000000042 /* TracePixelsTests */,
 				A10000000000000000000002 /* TracePixels.entitlements */,
+				A10000000000000000000060 /* LICENSE */,
 				A10000000000000000000007 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -183,6 +186,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A10000000000000000000061 /* LICENSE in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -265,7 +269,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = TracePixels;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Tom Tang";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -294,7 +298,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = TracePixels;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Tom Tang";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

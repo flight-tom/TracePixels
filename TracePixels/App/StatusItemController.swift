@@ -9,6 +9,7 @@ final class StatusItemController: NSObject {
         var openImage: () -> Void = {}
         var openLibrary: () -> Void = {}
         var openSettings: () -> Void = {}
+        var openAbout: () -> Void = {}
     }
 
     private let statusItem: NSStatusItem
@@ -34,6 +35,7 @@ final class StatusItemController: NSObject {
         menu.addItem(item(String(localized: "開啟圖片…"), #selector(openImage), key: "o"))
         menu.addItem(item(String(localized: "開啟資料庫…"), #selector(openLibrary)))
         menu.addItem(item(String(localized: "偏好設定…"), #selector(openSettings), key: ","))
+        menu.addItem(item(String(localized: "關於 TracePixels"), #selector(openAbout)))
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: String(localized: "結束"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         return menu
@@ -51,4 +53,5 @@ final class StatusItemController: NSObject {
     @objc private func openImage() { actions.openImage() }
     @objc private func openLibrary() { actions.openLibrary() }
     @objc private func openSettings() { actions.openSettings() }
+    @objc private func openAbout() { actions.openAbout() }
 }
