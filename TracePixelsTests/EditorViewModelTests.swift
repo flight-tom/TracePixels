@@ -52,6 +52,39 @@ final class EditorViewModelTests: XCTestCase {
         return id
     }
 
+    // MARK: 點一下但沒有拖曳
+
+    /// 復原一步後，用繪圖工具在畫布上點一下：不留下標註，原本可以重做的步驟也要還在。
+    func testClickingWithoutDraggingKeepsTheRedoHistory() {
+        for tool in [EditorTool.arrow, .line, .rectangle, .ellipse, .pen, .highlighter, .blur, .pixelate] {
+            let vm = makeViewModel()
+            let controller = ToolController(viewModel: vm)
+            vm.add(rect())
+            vm.undo()
+
+            vm.setTool(tool)
+            let point = PixelPoint(x: 100, y: 100)
+            controller.mouseDown(at: point, clickCount: 1, shift: false, tolerance: 4)
+            controller.mouseUp(at: point)
+            XCTAssertTrue(vm.capture.annotations.isEmpty, "\(tool) 點一下留下了標註")
+            XCTAssertFalse(vm.canUndo, "\(tool)")
+            XCTAssertTrue(vm.canRedo, "\(tool) 點一下清掉了重做紀錄")
+
+            vm.redo()
+            XCTAssertEqual(vm.capture.annotations.map(\.kind), [rect()], "\(tool) 重做的不是原本那一步")
+        }
+    }
+
+    func testCancellingEmptyTextKeepsTheRedoHistory() {
+        let vm = makeViewModel()
+        vm.add(rect())
+        vm.undo()
+        _ = beginNewText(vm)
+        vm.finishTextEditing(string: "", fittedHeight: 20)
+        vm.redo()
+        XCTAssertEqual(vm.capture.annotations.map(\.kind), [rect()])
+    }
+
     // MARK: 文字結束編輯
 
     func testNewTextCommitKeepsTheStringAsASingleUndoStep() {
@@ -72,6 +105,7 @@ final class EditorViewModelTests: XCTestCase {
         vm.finishTextEditing(string: "  \n ", fittedHeight: 20)
         XCTAssertTrue(vm.capture.annotations.isEmpty)
         XCTAssertFalse(vm.canUndo, "空白文字取消後不該留下可復原的步驟")
+        XCTAssertFalse(vm.canRedo, "空白文字取消後不該留下可重做的步驟")
         XCTAssertTrue(vm.selection.isEmpty)
     }
 

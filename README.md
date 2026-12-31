@@ -193,7 +193,8 @@ To see the version you are running, the license, and more about [DOWAY](https://
 | `⇧⌘L` | Open the library |
 | `⌘,` | Settings |
 | `⌘Z` / `⇧⌘Z` | Undo / redo |
-| `⌘C` | Copy the image |
+| `⌘C` | Copy the image (or the selected text while editing text) |
+| `⌘X` / `⌘V` / `⌘A` | Cut / paste / select all while editing text |
 | `⇧⌘S` | Save As… |
 | `⌫` | Delete the selected annotation |
 | `⌘+` / `⌘-` / `⌘0` | Zoom in / zoom out / fit to window |

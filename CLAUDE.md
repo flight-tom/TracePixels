@@ -90,6 +90,8 @@ log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
 - **覆蓋層的透明區域會讓點擊穿過去**：視窗與全螢幕模式把目標「挖空」成透明，`OverlayWindow` 一定要明確設定 `ignoresMouseEvents = false`（預設值相同，但沒設定時 macOS 依透明度決定）。拿掉的話高亮一切正常，但永遠截不到圖，而且自動測試測不到；改動覆蓋層後要照 001 的 M1 實際點選。
 - **單鍵快速鍵用 `NSEvent.shortcutLetter`**，不要直接比對 `charactersIgnoringModifiers`：注音輸入法下它是注音符號。
 - **自己建立的 `NSAccessibilityElement` 要有人持有**：系統不持有它們，只從 `accessibilityChildren()` 回傳的話會立刻被釋放，VoiceOver 讀到空的項目。
+- **不要在 `Task` 裡直接呼叫 `runModal()`**：等待期間主佇列會停住（資料庫視窗不更新），而且可能剛好在拖放動畫的巢狀 run loop 裡執行，拖曳的圖示就一直留在畫面上。用 `NSApp.performFromEventLoop`（見 `ImportCoordinator`）；改動後要實際從 Finder 拖放確認。
+- **放棄拖曳草稿用 `cancelGesture()`**，不要用 `endGesture()` 加 `undo()`：那會清掉重做紀錄。
 - **`NSTextView` 的 Esc 對應 `complete:`**，不是 `cancelOperation:`；文字就地編輯的委派兩個都要接。
 - **App 測試不要讀 repo 裡的檔案**：測試在 App 內執行，repo 在外接磁碟時 macOS 會停下來詢問存取權限，測試會卡住近一分鐘。要比對檔案內容就比對雜湊值或 App 套件內的副本。
 - **`NSWindow` 收到 Esc 不會呼叫 `cancelOperation:`**：要讓一般視窗能以 Esc 關閉，覆寫視窗的 `keyDown(with:)`（見 `AboutWindow`）。
