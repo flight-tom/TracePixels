@@ -9,7 +9,7 @@ TracePixels 是原生 macOS 的截圖與標註工具（Swift、Xcode 專案、�
 專案憲章在 `.specify/memory/constitution.md`，必須遵守。幾條會直接影響日常工作的規則：
 
 - 與使用者的對話與所有文件、commit 訊息、PR 一律使用**繁體中文（zh-TW）**（程式碼與識別名稱除外）。例外：`README.md` 刻意以英文撰寫，面向公開使用者；功能、快速鍵有變動時要一併更新。
-- SDD 流程（specify → clarify → plan → tasks → analyze → implement）由 Claude **自主**執行、不中途詢問；完成後建立 PR 供審查，不直接推主要分支、不自行合併。
+- SDD 流程（specify → clarify → plan → tasks → analyze → implement）由 Claude **自主**執行、不中途詢問；一律在功能分支上工作並建立 PR，不直接推主要分支。**該變更適用的測試全部通過後，直接合併並刪除分支，不用再問使用者**，合併後回報結果與還沒驗證的項目；測試沒過不可以合併。推送版本標籤（發布）仍要先取得同意。
 - `TracePixelsCore` 的邏輯**測試先行**；遮蔽不可逆性必須有自動化測試。
 - 沒有網路程式碼；擷取與標註只留在本機。
 
