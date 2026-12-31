@@ -52,7 +52,7 @@ log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
 
 `TracePixelsTests/` 涵蓋不需要螢幕的 App 狀態邏輯（`EditorViewModel`、主選單），以及不顯示視窗也能測的鍵盤路徑（`EditorWindowTests` 以暫存資料庫建立真正的編輯器視窗，`CaptureOverlayTests` 測模式快速鍵）；需要螢幕、視窗伺服器或權限的行為（擷取、覆蓋層、拖曳、分享…）以各功能 `quickstart.md` 的手動程序驗證（擷取、標註、輸出、資料庫、修飾是 001 的 M1～M6；匯入、Finder 與 Dock 是 002 的 M7～M11；外觀是 003 的 M12），結果記在同目錄的 `verification.md`，沒驗證的項目要照實標明。
 
-測試全部是 XCTest：`swift test` 最後一行的「0 tests in 0 suites」是空的 Swift Testing 執行，結果要看「Executed N tests」。**一般 PR 沒有 CI**（`release.yml` 在合併進 `master` 之後才建置，而且只跑核心測試），開 PR 前要在本機跑完核心與 App 兩組測試。
+測試全部是 XCTest：`swift test` 最後一行的「0 tests in 0 suites」是空的 Swift Testing 執行，結果要看「Executed N tests」。**一般 PR 沒有 CI**（`release.yml` 在合併進 `master` 之後才建置，而且只有核心測試會擋下建置），開 PR 前要在本機跑完核心與 App 兩組測試；改到渲染、匯出或匯入時，還要在本機跑效能測試，因為 GitHub 上的效能測試只記錄數字、不會擋。
 
 ## 架構
 
@@ -98,5 +98,5 @@ log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
 - **ImageIO 對截斷檔很寬鬆**：被截斷的 PNG／JPEG 仍會解出（缺的部分補空白）並回報成功。目前只對 PNG 檢查 IEND 結尾；JPEG 常有合法的結尾雜訊，加同樣的檢查會誤殺好檔案。
 - **開發時別與已安裝的版本同時執行**：`/Applications/TracePixels.app` 若正在執行，`open` 開發版會與它共用 bundle id（全域快速鍵、選單列圖示都會衝突）。驗證前先結束已安裝的版本。
 - **App 圖示**由 `scripts/make-app-icon.swift`（CoreGraphics 向量繪製，每個尺寸各自渲染）產生，輸出就是 `Assets.xcassets/AppIcon.appiconset/` 的 PNG：要改圖示就改腳本再重跑 `swift scripts/make-app-icon.swift TracePixels/Resources/Assets.xcassets/AppIcon.appiconset`，不要手改 PNG。選單列圖示是 SF Symbol（`camera.viewfinder`，樣板圖），與 App 圖示無關。
-- **自動建置與發行**由 `.github/workflows/release.yml` 負責。`master` 每次更新都跑核心測試、建置並打包 DMG，上傳為 Actions 成品，以 `git describe` 命名（`TracePixels-0.1.0-18-g36accc3`），不建立 Release；連續更新時只建置最新的 commit。發行：推送 `v<主>.<次>.<修>` 標籤 → 跑核心測試、建置 Universal Release、以 `scripts/make-dmg.sh` 打包、發布到 GitHub Release（0.x 標為預覽版）。版本號取自標籤（覆寫 `MARKETING_VERSION`；非標籤建置用最近一個標籤的版本號），組建號取自 `run_number`。修改工作流程的 PR 與手動觸發只建置、上傳成品並演練下載與校驗，不建立 Release（發布步驟以 `github.ref_type == 'tag'` 把關）。簽章仍是 ad-hoc、**未公證**（下載者要在「隱私權與安全性」按「仍要打開」）；若要公證需另加 Developer ID 憑證與 secrets，不在目前範圍。要在本機驗證打包，照工作流程的指令跑 `xcodebuild`（`ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO`）再執行 `scripts/make-dmg.sh`。
+- **自動建置與發行**由 `.github/workflows/release.yml` 負責。`master` 每次更新都跑核心測試、建置並打包 DMG（效能測試也會跑，但共用機器的速度不穩，所以只把數字寫進執行摘要，超過上限時顯示警告，不擋建置與發行），上傳為 Actions 成品，以 `git describe` 命名（`TracePixels-0.1.0-18-g36accc3`），不建立 Release；連續更新時只建置最新的 commit。發行：推送 `v<主>.<次>.<修>` 標籤 → 跑核心測試、建置 Universal Release、以 `scripts/make-dmg.sh` 打包、發布到 GitHub Release（0.x 標為預覽版）。版本號取自標籤（覆寫 `MARKETING_VERSION`；非標籤建置用最近一個標籤的版本號），組建號取自 `run_number`。修改工作流程的 PR 與手動觸發只建置、上傳成品並演練下載與校驗，不建立 Release（發布步驟以 `github.ref_type == 'tag'` 把關）。簽章仍是 ad-hoc、**未公證**（下載者要在「隱私權與安全性」按「仍要打開」）；若要公證需另加 Developer ID 憑證與 secrets，不在目前範圍。要在本機驗證打包，照工作流程的指令跑 `xcodebuild`（`ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO`）再執行 `scripts/make-dmg.sh`。
 - 新增或修改字串後，記得同步對應功能的 `quickstart.md` 手動驗證步驟與 `verification.md`。

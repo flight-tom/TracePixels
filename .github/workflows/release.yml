@@ -1,4 +1,4 @@
-# 建置與發行。每次執行都會跑核心測試、建置 Universal Release、包成 DMG 並上傳為成品（Actions 執行頁面的 Artifacts）。
+# 建置與發行。每次執行都會跑核心測試（效能測試只記錄數字，不擋建置）、建置 Universal Release、包成 DMG 並上傳為成品（Actions 執行頁面的 Artifacts）。
 # - master 有新的 commit：到此為止，成品以 `git describe` 命名（例如 TracePixels-0.1.0-18-g36accc3），對應到確切的 commit。
 # - 推送 `v<主>.<次>.<修>` 標籤（例如 v0.1.0）：再發布到 GitHub Release。
 # - 修改本檔的 PR 與手動觸發：與 master 相同，並演練「下載成品＋檢查校驗碼」，不會建立 Release。
@@ -67,7 +67,25 @@ jobs:
 
       - name: 核心測試
         working-directory: Packages/TracePixelsCore
-        run: swift test
+        run: swift test --skip PerformanceTests
+
+      # 效能測試量的是實際時間，共用機器的速度每次不同（同一份程式的中位數在 21～35 ms 之間跳動），
+      # 拿來擋發行會隨機失敗。這裡只把數字寫進執行摘要，超過上限時顯示警告；標準在開發者的電腦上把關。
+      - name: 效能測試（只記錄，不擋建置）
+        working-directory: Packages/TracePixelsCore
+        run: |
+          log=$RUNNER_TEMP/performance.log
+          if swift test --filter PerformanceTests > "$log" 2>&1; then passed=1; else passed=; fi
+          cat "$log"
+          numbers=$(grep -o 'PERF .*' "$log" | sed 's/^PERF /- /' || true)
+          {
+            echo "### 效能（共用機器，只供參考）"
+            echo
+            echo "${numbers:-- 沒有量測結果，見「效能測試」步驟的記錄}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ -z $passed ]]; then
+            echo "::warning::效能測試沒有全部通過，不影響這次建置。請在本機執行 swift test --package-path Packages/TracePixelsCore --filter PerformanceTests 確認程式有沒有變慢。"
+          fi
 
       - name: 建置 Release（Universal）
         env:
