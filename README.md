@@ -281,14 +281,16 @@ TracePixelsTests/           App unit tests (editor, capture overlay keys, menus,
 Packages/TracePixelsCore/   Core package: model, undo, rendering, redaction, export, library
 scripts/                    App icon generator and DMG packaging script
 materials/                  Promo and tutorial video sources (not part of the build)
-.github/workflows/          Build and release workflow (build, package, publish)
+.github/workflows/          Pull request tests, and the build and release workflow
 specs/                      Specification, plan, tasks, contracts, and verification notes
 .specify/                   Spec Kit configuration and the project constitution
 ```
 
-### Automatic builds
+### Automatic tests and builds
 
-GitHub Actions (`.github/workflows/release.yml`) builds every update to `master`: it runs the core tests, builds a Universal Release app, and packages it as a DMG with a `.sha256` file. To get one, open the run on the [Actions page](https://github.com/flight-tom/TracePixels/actions/workflows/release.yml) and download it from **Artifacts** (you need to be signed in to GitHub, and artifacts expire after 90 days).
+Every pull request that changes code runs the core and app tests on GitHub Actions (`.github/workflows/test.yml`).
+
+Another workflow (`.github/workflows/release.yml`) builds every update to `master`: it runs the core tests, builds a Universal Release app, and packages it as a DMG with a `.sha256` file. To get one, open the run on the [Actions page](https://github.com/flight-tom/TracePixels/actions/workflows/release.yml) and download it from **Artifacts** (you need to be signed in to GitHub, and artifacts expire after 90 days).
 
 The file name says which commit it came from: `TracePixels-0.3.0-7-g229d04e.dmg` is 7 commits after `v0.3.0`, at commit `229d04e`. These are development builds; most people should use the [Releases page](https://github.com/flight-tom/TracePixels/releases) instead.
 

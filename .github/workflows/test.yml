@@ -1,0 +1,54 @@
+# PR 的自動測試：核心與 App 兩組測試同時跑，結果直接顯示在 PR 上。
+# 建置安裝檔與發行在 release.yml。效能測試量的是實際時間，共用機器的速度不穩，所以不在這裡跑，由開發者在本機把關。
+name: Tests
+
+on:
+  pull_request:
+    # 只改文件與影片素材時不跑，把 macOS 機器留給需要的 PR
+    paths-ignore:
+      - '**/*.md'
+      - 'materials/**'
+      - 'specs/**'
+  workflow_dispatch:
+
+# 只讀取程式碼；從 fork 來的 PR 也拿不到寫入權限或 secrets
+permissions:
+  contents: read
+
+# 同一個 PR 有新的 commit 時，取消還在跑的舊測試
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: 核心測試
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: 核心測試
+        run: swift test --package-path Packages/TracePixelsCore --skip PerformanceTests
+
+  app:
+    name: App 測試
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # MainMenuTests 比對中文選單標題，所以固定測試語言
+      - name: App 測試
+        run: |
+          xcodebuild -project TracePixels.xcodeproj -scheme TracePixels -testLanguage zh-Hant \
+            -destination 'platform=macOS' -derivedDataPath build/DerivedData \
+            -resultBundlePath build/AppTests.xcresult test
+
+      - name: 保留失敗的測試報告
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: AppTests.xcresult
+          path: build/AppTests.xcresult
+          if-no-files-found: ignore
+          retention-days: 14
