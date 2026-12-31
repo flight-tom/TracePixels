@@ -82,11 +82,15 @@ final class AppearanceTests: XCTestCase {
         XCTAssertGreaterThan(try iconLuminance(.darkAqua), 0.6)
     }
 
-    /// 圖示不透明部分的平均亮度（0 為黑、1 為白）。
+    /// 圖示不透明部分的平均亮度（0 為黑、1 為白）。固定以 2 倍解析度繪製：1 倍時線條太細，每個像素都是半透明，
+    /// 會全部被略過，而 GitHub 的機器與一般螢幕都是 1 倍。
     private func iconLuminance(_ name: NSAppearance.Name) throws -> Double {
         let view = DragSourceNSView(frame: NSRect(x: 0, y: 0, width: 26, height: 22))
         view.appearance = NSAppearance(named: name)
-        let rep = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+        let rep = try XCTUnwrap(NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: 52, pixelsHigh: 44, bitsPerSample: 8, samplesPerPixel: 4,
+            hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        rep.size = view.bounds.size
         view.cacheDisplay(in: view.bounds, to: rep)
         var total = 0.0, count = 0.0
         for y in 0..<rep.pixelsHigh {

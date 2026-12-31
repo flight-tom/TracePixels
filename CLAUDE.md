@@ -52,7 +52,7 @@ log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
 
 `TracePixelsTests/` 涵蓋不需要螢幕的 App 狀態邏輯（`EditorViewModel`、主選單），以及不顯示視窗也能測的鍵盤路徑（`EditorWindowTests` 以暫存資料庫建立真正的編輯器視窗，`CaptureOverlayTests` 測模式快速鍵）；需要螢幕、視窗伺服器或權限的行為（擷取、覆蓋層、拖曳、分享…）以各功能 `quickstart.md` 的手動程序驗證（擷取、標註、輸出、資料庫、修飾是 001 的 M1～M6；匯入、Finder 與 Dock 是 002 的 M7～M11；外觀是 003 的 M12，「關於」是 004 的 M13），結果記在同目錄的 `verification.md`，沒驗證的項目要照實標明。
 
-測試全部是 XCTest：`swift test` 最後一行的「0 tests in 0 suites」是空的 Swift Testing 執行，結果要看「Executed N tests」。**一般 PR 沒有 CI**（`release.yml` 在合併進 `master` 之後才建置，而且只有核心測試會擋下建置），開 PR 前要在本機跑完核心與 App 兩組測試；改到渲染、匯出或匯入時，還要在本機跑效能測試，因為 GitHub 上的效能測試只記錄數字、不會擋。
+測試全部是 XCTest：`swift test` 最後一行的「0 tests in 0 suites」是空的 Swift Testing 執行，結果要看「Executed N tests」。PR 由 `.github/workflows/test.yml` 自動跑核心與 App 兩組測試（只改 `*.md`、`materials/`、`specs/` 時不跑），**兩組都通過才可以合併**；GitHub 沒有設定強制檢查，不會自己擋下合併，所以合併前要看結果（`gh pr checks <PR> --watch`）。開 PR 前仍要先在本機跑完這兩組，不要拿 GitHub 當第一次測試；改到渲染、匯出或匯入時，還要在本機跑效能測試，因為 PR 的測試不含效能，`release.yml` 的效能測試也只記錄數字、不會擋。macOS 機器額滿時，工作會等約 15 分鐘後失敗（「The job was not acquired by Runner」），那不是程式碼的問題，用 `gh run rerun <編號>` 重跑即可。
 
 ## 架構
 
@@ -93,6 +93,7 @@ log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
 - **不要在 `Task` 裡直接呼叫 `runModal()`**：等待期間主佇列會停住（資料庫視窗不更新），而且可能剛好在拖放動畫的巢狀 run loop 裡執行，拖曳的圖示就一直留在畫面上。用 `NSApp.performFromEventLoop`（見 `ImportCoordinator`）；改動後要實際從 Finder 拖放確認。
 - **放棄拖曳草稿用 `cancelGesture()`**，不要用 `endGesture()` 加 `undo()`：那會清掉重做紀錄。
 - **`NSTextView` 的 Esc 對應 `complete:`**，不是 `cancelOperation:`；文字就地編輯的委派兩個都要接。
+- **App 測試不可以依賴螢幕的解析度**：GitHub 的機器是 1 倍、開發用的 Mac 是 2 倍，`bitmapImageRepForCachingDisplay` 會跟著螢幕走。要檢查像素時，自己建立固定倍率的 `NSBitmapImageRep`（見 `AppearanceTests`）。
 - **App 測試不要讀 repo 裡的檔案**：測試在 App 內執行，repo 在外接磁碟時 macOS 會停下來詢問存取權限，測試會卡住近一分鐘。要比對檔案內容就比對雜湊值或 App 套件內的副本。
 - **`NSWindow` 收到 Esc 不會呼叫 `cancelOperation:`**：要讓一般視窗能以 Esc 關閉，覆寫視窗的 `keyDown(with:)`（見 `AboutWindow`）。
 - **CoreGraphics 字形快取**：同字型與大小的第一次繪製與之後的邊緣像素有細微差異。比對渲染結果的測試要先渲染一次再比。
