@@ -1,0 +1,115 @@
+1
+00:00:00,900 --> 00:00:05,485
+Welcome to TracePixels, a fast, native screenshot tool for the Mac.
+
+2
+00:00:05,605 --> 00:00:09,873
+Here's how to capture, annotate, redact, and share in about two minutes.
+
+3
+00:00:10,567 --> 00:00:14,940
+TracePixels lives in your menu bar. Look for the viewfinder icon.
+
+4
+00:00:15,060 --> 00:00:19,462
+The first time you capture, macOS asks for Screen Recording permission.
+
+5
+00:00:19,582 --> 00:00:24,022
+Turn it on in System Settings, then quit and reopen TracePixels.
+
+6
+00:00:24,438 --> 00:00:27,491
+To take a screenshot, press Control-Shift-4.
+
+7
+00:00:27,576 --> 00:00:31,432
+Press W to capture a window, or F for a whole display.
+
+8
+00:00:31,517 --> 00:00:35,307
+For just part of the screen, press R and drag over what you need.
+
+9
+00:00:35,357 --> 00:00:38,553
+The magnifier helps you land on the exact pixel.
+
+10
+00:00:39,872 --> 00:00:44,599
+Your capture opens in the editor. Let's report the wrong total on this order.
+
+11
+00:00:44,684 --> 00:00:47,893
+Press R, and drag a rectangle around the problem.
+
+12
+00:00:47,978 --> 00:00:50,466
+Press A for an arrow, and point at it.
+
+13
+00:00:50,551 --> 00:00:54,307
+Press T, click, and type a note. Press Escape when you're done.
+
+14
+00:00:54,389 --> 00:00:58,952
+The toolbar has every tool, too. Step Marker numbers each click for you.
+
+15
+00:00:59,005 --> 00:01:03,327
+Every mark stays editable. Press V, then click one to select it.
+
+16
+00:01:03,412 --> 00:01:07,036
+Drag to move it, or change its color and thickness on the right.
+
+17
+00:01:07,121 --> 00:01:11,184
+Changed your mind? Click Undo to step back as many times as you like.
+
+18
+00:01:11,234 --> 00:01:15,399
+Need to hide something private? Press X to pixelate, or B to blur.
+
+19
+00:01:15,484 --> 00:01:19,855
+Drag over the details. In the exported image, they can't be recovered.
+
+20
+00:01:19,905 --> 00:01:22,325
+Press C to crop away what you don't need.
+
+21
+00:01:22,410 --> 00:01:25,505
+Then add a border, a shadow, or rounded corners.
+
+22
+00:01:25,590 --> 00:01:28,588
+The Export Preview shows exactly what you'll get.
+
+23
+00:01:28,902 --> 00:01:33,258
+Press Command-C to copy it, or Shift-Command-S to save a file.
+
+24
+00:01:33,341 --> 00:01:35,963
+Or drag the image straight into another app.
+
+25
+00:01:37,505 --> 00:01:42,107
+Every capture is saved in your library. Open it with Shift-Command-L.
+
+26
+00:01:42,192 --> 00:01:46,574
+Already have an image? Import it here, or press Command-O to open it.
+
+27
+00:01:46,659 --> 00:01:49,898
+Double-click any capture to pick up right where you left off.
+
+28
+00:01:50,700 --> 00:01:54,967
+Everything stays on your Mac. No account, no cloud, no tracking.
+
+29
+00:01:55,087 --> 00:01:58,953
+TracePixels is free and open source. Get it on GitHub.
