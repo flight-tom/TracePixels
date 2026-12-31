@@ -22,6 +22,8 @@ enum AboutContent {
         """
 
     static let sourceCode = URL(string: "https://github.com/flight-tom/TracePixels")!
+    /// 公開在 DOWAY 的 YouTube 頻道。已發布的 App 都會連到這裡，所以影片不要刪除重傳（FR-062）。
+    static let tutorial = URL(string: "https://youtu.be/gh-9ra7YQvY")!
     static let website = URL(string: "https://www.doway.com.tw")!
 
     /// 公司介紹與產品說明取自官網英文版，公司介紹更新時要一起改（FR-060）。

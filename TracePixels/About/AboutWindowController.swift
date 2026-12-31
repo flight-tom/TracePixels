@@ -50,6 +50,7 @@ private struct AboutView: View {
                     Text(verbatim: "TracePixels").font(.largeTitle.weight(.semibold))
                     Text(verbatim: AboutContent.version).foregroundStyle(.secondary)
                     Text(verbatim: AboutContent.tagline)
+                    Link(destination: AboutContent.tutorial) { Text(verbatim: "Watch the tutorial on YouTube") }
                 }
             }
 

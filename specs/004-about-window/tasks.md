@@ -14,6 +14,8 @@
 - [X] T006 [US1] 加入 `DOWAYLogo.imageset`，與官網現行檔案逐位元組相同（FR-060）
 - [X] T007 [US1] 在 `TracePixels/Resources/Localizable.xcstrings` 補上選單項目與 `en` 翻譯，比對沒有缺漏（FR-057）
 
+- [X] T011 [US1] 在 `TracePixels/About/` 的 `AboutContent.swift` 與 `AboutWindowController.swift` 加上教學影片連結，先在 `TracePixelsTests/AboutTests.swift` 加上網址的測試（FR-062，完成後追加）
+
 ## Phase 2：驗證與文件
 
 - [X] T008 檢查淺色與深色畫面，把高度從 712 點降到 664 點（SC-019）

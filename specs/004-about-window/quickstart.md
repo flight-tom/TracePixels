@@ -15,6 +15,7 @@ xcodebuild -project TracePixels.xcodeproj -scheme TracePixels -testLanguage zh-H
 | FR-058 版本與著作權 | `AboutTests`：與 App 套件的欄位相同 |
 | FR-059 授權全文 | `AboutTests`：SHA-256 與 GNU 官方全文相同 |
 | FR-060 標誌與連結 | `AboutTests`：每個名稱的網址、標誌比例、授權排除聲明 |
+| FR-062 教學影片 | `AboutTests`：網址；實際開啟見 M13 |
 | FR-061、SC-019 鍵盤與大小 | `AboutTests`：Esc 與 Return 關閉視窗；內容不截斷，高度不超過 680 點 |
 
 ## 手動驗證
@@ -25,6 +26,6 @@ xcodebuild -project TracePixels.xcodeproj -scheme TracePixels -testLanguage zh-H
 2. 再選一次 → 仍只有一個視窗。
 3. 開啟編輯器，從 TracePixels 選單第一項開啟 → 相同的視窗。
 4. 按 License → 顯示授權全文，可捲動與選取，不能修改；按 Esc → 只關閉授權全文，再按一次 Esc → 關閉視窗。
-5. 依序按標誌、Source Code、官網與每個產品 → 以預設瀏覽器開啟英文頁面（StockWar 為繁體中文）。
+5. 依序按教學影片、標誌、Source Code、官網與每個產品 → 以預設瀏覽器開啟英文頁面（StockWar 為繁體中文）。
 6. 在偏好設定切換淺色與深色，並把介面語言改為英文重開 → 畫面清楚，內容都是英文，選單項目隨語言改變。
 7. 以 VoiceOver 瀏覽 → 讀得到標題、每個按鈕與連結，標誌讀作「DOWAY」。

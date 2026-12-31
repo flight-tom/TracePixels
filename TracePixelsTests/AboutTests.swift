@@ -62,6 +62,7 @@ final class AboutTests: XCTestCase {
         ])
         XCTAssertEqual(AboutContent.website.absoluteString, "https://www.doway.com.tw")
         XCTAssertEqual(AboutContent.sourceCode.absoluteString, "https://github.com/flight-tom/TracePixels")
+        XCTAssertEqual(AboutContent.tutorial.absoluteString, "https://youtu.be/gh-9ra7YQvY")
     }
 
     /// 標誌隨 App 提供，不從網路載入；授權說明要把它排除在 GPL 之外（FR-060）。
