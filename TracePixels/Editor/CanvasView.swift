@@ -10,6 +10,8 @@ final class CanvasView: NSView {
     private let tools: ToolController
     private var textEditor: TextEditingController?
     private var cancellables = Set<AnyCancellable>()
+    /// 交給輔助使用系統的項目。系統不持有它們，所以由畫布留住（見 `makeAccessibilityElements`）。
+    var accessibilityElements: [Annotation.ID: AnnotationAccessibilityElement] = [:]
     private let pixelsPerPoint: Double
 
     init(viewModel: EditorViewModel) {
@@ -44,6 +46,8 @@ final class CanvasView: NSView {
     private func viewModelChanged() {
         needsDisplay = true
         window?.invalidateCursorRects(for: self)
+        // 有輔助使用的使用者讀過清單之後，才需要跟著更新。
+        if !accessibilityElements.isEmpty { _ = makeAccessibilityElements() }
         if let id = viewModel.editingTextID {
             if textEditor == nil, let annotation = viewModel.capture.annotations.first(where: { $0.id == id }) {
                 textEditor = TextEditingController(viewModel: viewModel, annotation: annotation, in: self)
@@ -163,7 +167,7 @@ final class CanvasView: NSView {
             default:
                 break
             }
-            if let key = event.charactersIgnoringModifiers?.lowercased(),
+            if let key = event.shortcutLetter,
                let tool = EditorTool.allCases.first(where: { $0.key == key }) {
                 viewModel.setTool(tool)
                 return

@@ -136,7 +136,7 @@ final class CaptureOverlayController {
         default:
             break
         }
-        switch event.charactersIgnoringModifiers?.lowercased() {
+        switch event.shortcutLetter {
         case "r": setMode(.region); return true
         case "w": setMode(.window); return true
         case "f": setMode(.fullScreen); return true
@@ -156,6 +156,9 @@ private final class OverlayWindow: NSWindow {
         hasShadow = false
         isReleasedWhenClosed = false
         acceptsMouseMovedEvents = true
+        // 一定要明確設定（即使預設值就是 false）：沒有設定時，macOS 會讓點擊穿過完全透明的像素。
+        // 視窗與全螢幕模式把選中的目標「挖空」成透明，點擊就會落到底下的視窗，永遠截不到圖。
+        ignoresMouseEvents = false
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
     }
 

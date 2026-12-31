@@ -86,6 +86,7 @@ final class EditorWindowTests: XCTestCase {
         settle { self.vm.editingTextID == nil }
     }
 
+    /// `keyCode` 45 是英文鍵盤的 N；注音輸入法下同一個鍵送來的字元是「ㄙ」。
     private func pressKey(_ key: String) {
         let event = NSEvent.keyEvent(
             with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
@@ -161,6 +162,36 @@ final class EditorWindowTests: XCTestCase {
         XCTAssertTrue(window.firstResponder === canvas)
         pressKey("n")
         XCTAssertEqual(vm.tool, .step)
+    }
+
+    /// 注音輸入法下，按鍵送來的字元是注音符號，單鍵工具快速鍵一樣要有作用。
+    func testToolKeysWorkWithTheZhuyinInputMethod() {
+        pressKey("ㄙ")
+        XCTAssertEqual(vm.tool, .step)
+    }
+
+    // MARK: VoiceOver
+
+    /// 輔助使用系統不持有項目；畫布沒有留住它們的話，VoiceOver 讀到的就是空的。
+    func testAccessibilityElementsStayAliveAndFollowTheAnnotations() throws {
+        addRectangle()
+        weak var element: NSAccessibilityElement?
+        autoreleasepool { element = canvas.accessibilityChildren()?.first as? NSAccessibilityElement }
+        XCTAssertNotNil(element, "標註的輔助使用項目已經被釋放")
+        XCTAssertEqual(element?.accessibilityRole(), .button)
+        XCTAssertTrue(element?.accessibilityLabel()?.hasPrefix("矩形") ?? false)
+
+        XCTAssertTrue(element?.accessibilityPerformPress() ?? false)
+        XCTAssertEqual(vm.selection, Set(vm.capture.annotations.map(\.id)))
+        settle { element?.isAccessibilitySelected() ?? false }
+        XCTAssertTrue(element?.isAccessibilitySelected() ?? false)
+
+        addRectangle()
+        let two = try XCTUnwrap(canvas.accessibilityChildren() as? [NSAccessibilityElement])
+        XCTAssertEqual(two.count, 2)
+        XCTAssertTrue(two.contains { $0 === element }, "同一個標註要沿用同一個項目")
+        send(undo)
+        XCTAssertEqual(canvas.accessibilityChildren()?.count, 1)
     }
 
     /// 點別處結束編輯時，焦點屬於使用者點的地方，不可以被搶回畫布。
