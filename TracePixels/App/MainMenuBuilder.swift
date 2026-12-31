@@ -2,6 +2,7 @@ import AppKit
 
 /// 主選單的 App 層動作。以協定宣告，選單項目才能用有編譯期檢查的 `#selector`。
 @objc protocol AppMenuActions {
+    func openAbout(_ sender: Any?)
     func openSettings(_ sender: Any?)
     func openLibrary(_ sender: Any?)
     func captureRegion(_ sender: Any?)
@@ -15,7 +16,7 @@ import AppKit
 /// 動作沿 responder chain 送到目前的編輯器視窗。所有工具與動作都有選單項目（FR-028）。
 @MainActor
 enum MainMenuBuilder {
-    /// `appTarget` 負責 App 層動作：擷取三種模式、開啟資料庫、偏好設定。
+    /// `appTarget` 負責 App 層動作：擷取三種模式、開啟資料庫、偏好設定、關於。
     static func build(appTarget: AppMenuActions) -> NSMenu {
         let main = NSMenu()
         main.addItem(submenuItem(appMenu(appTarget: appTarget)))
@@ -45,6 +46,8 @@ enum MainMenuBuilder {
 
     private static func appMenu(appTarget: AppMenuActions) -> NSMenu {
         let menu = NSMenu(title: "TracePixels")
+        menu.addItem(item(String(localized: "關於 TracePixels"), #selector(AppMenuActions.openAbout(_:)), target: appTarget))
+        menu.addItem(.separator())
         menu.addItem(item(String(localized: "偏好設定…"), #selector(AppMenuActions.openSettings(_:)), ",", target: appTarget))
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "隱藏 TracePixels"), #selector(NSApplication.hide(_:)), "h"))

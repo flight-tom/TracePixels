@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, AppMenuActions {
     private var pendingOpenURLs: [URL] = []
     private var settingsWindow: SettingsWindowController?
     private var libraryWindow: LibraryWindowController?
+    private var aboutWindow: AboutWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // 單元測試以本 App 為宿主：不要在測試時註冊全域快速鍵、選單列圖示與主選單。
@@ -38,6 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, AppMenuActions {
             actions.captureWindow = { coordinator.start(mode: .window) }
             actions.captureFullScreen = { coordinator.start(mode: .fullScreen) }
             actions.openSettings = { [weak self] in self?.showSettings() }
+            actions.openAbout = { [weak self] in self?.showAbout() }
             actions.openImage = { [weak self] in MainActor.assumeIsolated { self?.importCoordinator?.openImages() } }
             actions.openLibrary = { [weak self] in MainActor.assumeIsolated { self?.showLibrary() } }
             statusItemController = StatusItemController(actions: actions)
@@ -63,6 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, AppMenuActions {
     }
 
     // 主選單的 App 層動作（與選單列圖示相同）。
+    @objc func openAbout(_ sender: Any?) { showAbout() }
     @objc func openSettings(_ sender: Any?) { showSettings() }
     @objc func openLibrary(_ sender: Any?) { MainActor.assumeIsolated { showLibrary() } }
     @objc func openImage(_ sender: Any?) { MainActor.assumeIsolated { importCoordinator?.openImages() } }
@@ -86,6 +89,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, AppMenuActions {
         let controller = libraryWindow ?? LibraryWindowController(
             environment: environment, editors: editors, importer: importCoordinator)
         libraryWindow = controller
+        controller.show()
+    }
+
+    private func showAbout() {
+        let controller = aboutWindow ?? AboutWindowController()
+        aboutWindow = controller
         controller.show()
     }
 

@@ -6,6 +6,7 @@ import XCTest
 @MainActor
 final class MainMenuTests: XCTestCase {
     private final class Target: NSObject, AppMenuActions {
+        func openAbout(_ sender: Any?) {}
         func openSettings(_ sender: Any?) {}
         func openLibrary(_ sender: Any?) {}
         func captureRegion(_ sender: Any?) {}
@@ -24,7 +25,7 @@ final class MainMenuTests: XCTestCase {
 
     func testEveryActionInThePlanHasAMenuItem() {
         let required = [
-            "擷取區域", "擷取視窗", "擷取全螢幕", "開啟圖片…", "開啟資料庫…", "匯入…", "偏好設定…",
+            "擷取區域", "擷取視窗", "擷取全螢幕", "開啟圖片…", "開啟資料庫…", "匯入…", "偏好設定…", "關於 TracePixels",
             "另存新檔…", "分享…", "復原", "重做", "複製影像", "刪除所選標註", "清除裁切",
             "移到最上層", "上移一層", "下移一層", "移到最下層",
             "放大", "縮小", "符合視窗", "調整輸出大小…",
