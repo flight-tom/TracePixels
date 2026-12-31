@@ -1,0 +1,52 @@
+1
+00:00:00,300 --> 00:00:02,080
+Stop describing the problem.
+
+2
+00:00:02,120 --> 00:00:03,580
+Just show it.
+
+3
+00:00:03,620 --> 00:00:07,080
+Meet TracePixels, a native screenshot tool for the Mac.
+
+4
+00:00:07,120 --> 00:00:10,580
+One shortcut captures any region, window, or display.
+
+5
+00:00:10,620 --> 00:00:13,080
+Add arrows, notes, and numbered steps.
+
+6
+00:00:13,120 --> 00:00:14,920
+Pixelate private details.
+
+7
+00:00:14,960 --> 00:00:17,830
+They can't be recovered from the exported image.
+
+8
+00:00:17,870 --> 00:00:21,080
+Then copy it, save it, or drag it into another app.
+
+9
+00:00:21,120 --> 00:00:22,020
+No account.
+
+10
+00:00:22,060 --> 00:00:23,020
+No cloud.
+
+11
+00:00:23,060 --> 00:00:24,580
+Everything stays on your Mac.
+
+12
+00:00:24,620 --> 00:00:27,120
+TracePixels is free and open source.
+
+13
+00:00:27,160 --> 00:00:29,460
+Get it on GitHub.
+
