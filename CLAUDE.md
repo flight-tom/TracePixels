@@ -33,7 +33,7 @@ swift test --package-path Packages/TracePixelsCore --filter ExportTests/testPNGR
 swift test --package-path Packages/TracePixelsCore --filter PerformanceTests
 swift test --package-path Packages/TracePixelsCore -c release --filter PerformanceTests
 
-# App 單元測試（EditorViewModel、主選單；以 App 為宿主，執行時不會註冊快速鍵與選單列圖示）
+# App 單元測試（EditorViewModel、編輯器視窗的鍵盤路徑、主選單、外觀；以 App 為宿主，執行時不會註冊快速鍵與選單列圖示）
 # MainMenuTests 比對中文選單標題，在英文環境會失敗，所以固定測試語言
 xcodebuild -project TracePixels.xcodeproj -scheme TracePixels -testLanguage zh-Hant \
   -destination 'platform=macOS' -derivedDataPath build/DerivedData test
@@ -50,7 +50,7 @@ open build/DerivedData/Build/Products/Debug/TracePixels.app
 log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
 ```
 
-`TracePixelsTests/` 涵蓋不需要螢幕的 App 狀態邏輯（`EditorViewModel`、主選單）；需要螢幕、視窗伺服器或權限的行為（擷取、覆蓋層、拖曳、分享…）以各功能 `quickstart.md` 的手動程序驗證（擷取、標註、輸出、資料庫、修飾是 001 的 M1～M6；匯入、Finder 與 Dock 是 002 的 M7～M11；外觀是 003 的 M12），結果記在同目錄的 `verification.md`，沒驗證的項目要照實標明。
+`TracePixelsTests/` 涵蓋不需要螢幕的 App 狀態邏輯（`EditorViewModel`、主選單），以及不顯示視窗也能測的鍵盤路徑（`EditorWindowTests`，以暫存資料庫建立真正的編輯器視窗）；需要螢幕、視窗伺服器或權限的行為（擷取、覆蓋層、拖曳、分享…）以各功能 `quickstart.md` 的手動程序驗證（擷取、標註、輸出、資料庫、修飾是 001 的 M1～M6；匯入、Finder 與 Dock 是 002 的 M7～M11；外觀是 003 的 M12），結果記在同目錄的 `verification.md`，沒驗證的項目要照實標明。
 
 測試全部是 XCTest：`swift test` 最後一行的「0 tests in 0 suites」是空的 Swift Testing 執行，結果要看「Executed N tests」。**一般 PR 沒有 CI**（`release.yml` 在合併進 `master` 之後才建置，而且只跑核心測試），開 PR 前要在本機跑完核心與 App 兩組測試。
 
@@ -85,6 +85,7 @@ log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
 - **語言模式**：核心用 Swift 6；App target 用 Swift 5（AppKit 回呼的嚴格並行檢查成本高於收益）。從非隔離的閉包（Carbon 回呼、`Actions` 閉包）呼叫 `@MainActor` 程式碼時用 `MainActor.assumeIsolated`。
 - **核心在 Debug 組態也以 `-O` 編譯**（`Package.swift` 的 `unsafeFlags`，僅本地套件允許）：渲染器的像素迴圈在 `-Onone` 下慢近百倍，畫布會卡。像素緩衝用 `calloc`，不要用 `[UInt8](repeating:count:)`（Debug 下是未特化的泛型）。
 - **本地化**：`Localizable.xcstrings`，開發語言 `zh-Hant`，key 就是中文原文。用 `xcodebuild`／`swift build` 建置**不會**回寫目錄；新增使用者可見字串後，要補上 `en` 翻譯（可從 `build/DerivedData/**/TracePixels.build/**/*.stringsdata` 取出所有 key 比對缺漏）。
+- **復原與重做要經過 `EditorWindow`**：`NSWindow` 自己就實作了 `undo:`／`redo:`，在回應鏈中排在視窗控制器前面，所以選單的 `⌘Z` 送不到控制器（v0.2.0 以前因此完全沒作用）。`EditorWindow` 覆寫後轉交：正在輸入文字時給輸入框，其他時候給文件。文字輸入框一定要用自己的 `UndoManager`，用視窗的會在輸入框移除後留下懸空的紀錄，再復原就當機。
 - **`NSTextView` 的 Esc 對應 `complete:`**，不是 `cancelOperation:`；文字就地編輯的委派兩個都要接。
 - **CoreGraphics 字形快取**：同字型與大小的第一次繪製與之後的邊緣像素有細微差異。比對渲染結果的測試要先渲染一次再比。
 - **開發時的螢幕擷取權限**：ad-hoc 簽署的 build 每次重新建置後，macOS 可能要求重新授權；擷取空白或被拒絕時，到「系統設定 › 隱私權與安全性 › 螢幕與系統音訊錄製」移除舊項目後重新授權。在沒有此權限的環境（例如本機 CI、沙箱 shell）無法驗證覆蓋層與實際擷取。

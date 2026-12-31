@@ -14,7 +14,7 @@ struct EditorWindowActions {
 }
 
 /// 一個擷取對應一個編輯器視窗：上方工具列、中間畫布（可縮放平移）、右側屬性面板。
-/// 選單動作（復原、縮放、順序…）沿 responder chain 送到這裡。
+/// 選單動作（縮放、順序…）沿 responder chain 送到這裡；復原與重做由 `EditorWindow` 轉交。
 final class EditorWindowController: NSWindowController, NSWindowDelegate, NSMenuItemValidation {
     let captureID: Capture.ID
     private let environment: AppEnvironment
@@ -40,7 +40,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSMenu
         let content = NSSize(
             width: min(max(canvas.frame.width + inspectorWidth, 760), visible.width * 0.85),
             height: min(max(canvas.frame.height + 40, 480), visible.height * 0.85))
-        let window = NSWindow(
+        let window = EditorWindow(
             contentRect: NSRect(origin: .zero, size: content),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered, defer: false)

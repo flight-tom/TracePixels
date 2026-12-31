@@ -8,6 +8,9 @@ final class TextEditingController: NSObject, NSTextViewDelegate {
     private let viewModel: EditorViewModel
     private let textView: NSTextView
     private let pixelsPerPoint: Double
+    /// 輸入框專用的復原紀錄。不可以用視窗的 `undoManager`：它不持有登記的對象，輸入框移除後
+    /// 紀錄還在，之後再復原就會存取已釋放的記憶體而當機。
+    private let textUndoManager = UndoManager()
     private var finished = false
 
     init(viewModel: EditorViewModel, annotation: Annotation, in canvas: NSView) {
@@ -68,11 +71,18 @@ final class TextEditingController: NSObject, NSTextViewDelegate {
         commit()
     }
 
+    func undoManager(for view: NSTextView) -> UndoManager? { textUndoManager }
+
     func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
         // NSTextView 把 Esc 對應到 `complete:`（自動完成），而不是 `cancelOperation:`，兩個都要接。
         if commandSelector == #selector(NSResponder.cancelOperation(_:))
             || commandSelector == #selector(NSTextView.complete(_:)) {
+            // 移除輸入框後焦點會落在視窗上，單鍵工具快速鍵就失效，所以交還給畫布。
+            // 只有 Esc 要這樣做；點別處而結束時，焦點屬於使用者點的地方。
+            let canvas = textView.superview
+            let window = textView.window
             commit()
+            window?.makeFirstResponder(canvas)
             return true
         }
         return false
