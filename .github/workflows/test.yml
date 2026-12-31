@@ -1,4 +1,4 @@
-# PR 的自動測試：核心與 App 兩組測試同時跑，結果直接顯示在 PR 上。
+# PR 的自動測試：跑核心與 App 兩組測試，結果直接顯示在 PR 上。
 # 建置安裝檔與發行在 release.yml。效能測試量的是實際時間，共用機器的速度不穩，所以不在這裡跑，由開發者在本機把關。
 name: Tests
 
@@ -21,31 +21,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  core:
-    name: 核心測試
-    runs-on: macos-26
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - name: 核心測試
-        run: swift test --package-path Packages/TracePixelsCore --skip PerformanceTests
-
-  app:
-    name: App 測試
+  test:
+    # 兩組測試放在同一台機器上：macOS 機器常常額滿，只需要排到一台
+    name: 核心與 App 測試
     runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
-      # MainMenuTests 比對中文選單標題，所以固定測試語言
+      - name: 核心測試
+        run: swift test --package-path Packages/TracePixelsCore --skip PerformanceTests
+
+      # MainMenuTests 比對中文選單標題，所以固定測試語言。核心測試失敗時也要跑，一次看到全部的問題
       - name: App 測試
+        id: app
+        if: ${{ !cancelled() }}
         run: |
           xcodebuild -project TracePixels.xcodeproj -scheme TracePixels -testLanguage zh-Hant \
             -destination 'platform=macOS' -derivedDataPath build/DerivedData \
             -resultBundlePath build/AppTests.xcresult test
 
-      - name: 保留失敗的測試報告
-        if: failure()
+      - name: 保留失敗的 App 測試報告
+        if: ${{ failure() && steps.app.outcome == 'failure' }}
         uses: actions/upload-artifact@v7
         with:
           name: AppTests.xcresult
