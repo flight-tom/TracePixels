@@ -96,7 +96,7 @@ log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
 - **CoreGraphics 字形快取**：同字型與大小的第一次繪製與之後的邊緣像素有細微差異。比對渲染結果的測試要先渲染一次再比。
 - **開發時的螢幕擷取權限**：ad-hoc 簽署的 build 每次重新建置後，macOS 可能要求重新授權；擷取空白或被拒絕時，到「系統設定 › 隱私權與安全性 › 螢幕與系統音訊錄製」移除舊項目後重新授權。在沒有此權限的環境（例如本機 CI、沙箱 shell）無法驗證覆蓋層與實際擷取。
 - **專案放在外接磁碟時**：改過程式碼後，App 測試可能卡在啟動，最後報「The test runner hung before establishing connection」。程序卡在 `dyld` 開啟檔案（還沒進 `main`），看起來是簽章變了，macOS 在等人允許存取外接磁碟。把 `-derivedDataPath` 改到內建磁碟（例如 `/tmp/TracePixels-DD`）即可。
-- **不碰真實資料地執行 App**：`open -n -a <TracePixels.app> --env CFFIXED_USER_HOME=<暫存目錄> [圖片] --args -appearance dark`。資料庫會導向暫存目錄；`-appearance` 這類參數只覆寫這次執行的偏好設定，不會寫回。
+- **不碰真實資料地執行 App**：`open -n -a <TracePixels.app> --env CFFIXED_USER_HOME=<暫存目錄> [圖片] --args -appearance dark`。資料庫會導向暫存目錄；`-appearance` 這類參數只覆寫這次執行的偏好設定，不會寫回。由 Finder 或 Dock 啟動時帶不到 `--env`，會寫進真實資料庫：要測「打開方式」與冷啟動時，把 App 複製到一般目錄，在副本的 `Info.plist` 加上 `LSEnvironment`（`CFFIXED_USER_HOME`）並重新簽署（`codesign --force --deep -s -`）。
 - **匯入的效能特性**：匯入時的成本幾乎全在 `image.png` 的 PNG 編碼（ImageIO 沒有壓縮等級選項，濾波器選項只省約 30%）。可壓縮的截圖類 12 百萬像素約 0.1 秒；近乎雜訊的 12 百萬像素照片約 1.7 秒、輸出約 30 MB。SC-009 因此分兩層（截圖 1 秒、照片 3 秒），照片情境靠超過 1 秒才出現的進度面板承接。不要為此自己寫 PNG 編碼器（見 `specs/002-open-import-external-images/research.md` D-18）。
 - **ImageIO 對截斷檔很寬鬆**：被截斷的 PNG／JPEG 仍會解出（缺的部分補空白）並回報成功。目前只對 PNG 檢查 IEND 結尾；JPEG 常有合法的結尾雜訊，加同樣的檢查會誤殺好檔案。
 - **開發時別與已安裝的版本同時執行**：`/Applications/TracePixels.app` 若正在執行，`open` 開發版會與它共用 bundle id（全域快速鍵、選單列圖示都會衝突）。驗證前先結束已安裝的版本。
