@@ -211,7 +211,7 @@ To see the version you are running, the license, and more about [DOWAY](https://
 | `⌘,` | Settings |
 | `⌘Z` / `⇧⌘Z` | Undo / redo |
 | `⌘C` | Copy the image (or the selected text while editing text) |
-| `⌘X` / `⌘V` / `⌘A` | Cut / paste / select all while editing text (in builds newer than 0.3.0) |
+| `⌘X` / `⌘V` / `⌘A` | Cut / paste / select all while editing text |
 | `⇧⌘S` | Save As… |
 | `⌫` | Delete the selected annotation |
 | `⌘+` / `⌘-` / `⌘0` | Zoom in / zoom out / fit to window |
@@ -297,7 +297,7 @@ The file name says which commit it came from: `TracePixels-0.3.0-7-g229d04e.dmg`
 The same workflow publishes releases. Pushing a tag named `v<major>.<minor>.<patch>` runs the core tests, builds a Universal Release app, packages it with `scripts/make-dmg.sh`, and attaches `TracePixels-<version>.dmg` and its `.sha256` to a new GitHub Release (versions below 1.0 are marked as pre-releases).
 
 ```bash
-git tag v0.3.1 && git push origin v0.3.1
+git tag vX.Y.Z && git push origin vX.Y.Z
 ```
 
 You can also run `scripts/make-dmg.sh <TracePixels.app> <version> <output folder>` locally to package a build you made yourself.
