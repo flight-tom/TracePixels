@@ -113,11 +113,11 @@ final class ToolController {
             return
         }
 
-        viewModel.endGesture()
-        // 單純點擊（幾乎沒有拖曳）不留下標註。
+        // 單純點擊（幾乎沒有拖曳）不留下標註，也不影響復原與重做紀錄。
         if let created = viewModel.capture.annotations.first(where: { $0.id == drawing.id }), created.kind.isNegligible {
-            viewModel.undo()
+            viewModel.cancelGesture()
         } else {
+            viewModel.endGesture()
             viewModel.selection = []
         }
     }

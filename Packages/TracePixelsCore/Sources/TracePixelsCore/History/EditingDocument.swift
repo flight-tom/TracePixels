@@ -120,6 +120,14 @@ public struct EditingDocument: Sendable {
         if base != capture { history.record(base) }
     }
 
+    /// 放棄進行中的手勢：內容回到手勢開始前，復原與重做紀錄都不變。
+    /// 不可以用 `endGesture()` 加 `undo()` 代替：前者會清掉重做紀錄，後者又把放棄的內容放進去。
+    public mutating func cancelGesture() {
+        guard let base = gestureBase else { return }
+        gestureBase = nil
+        capture = base
+    }
+
     // MARK: 復原與重做
 
     public mutating func undo() {

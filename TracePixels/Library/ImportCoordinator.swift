@@ -83,13 +83,13 @@ final class ImportCoordinator {
             }
         }
         if report.needsAlert {
-            present(report, importedCount: result.imported.count)
+            await present(report, importedCount: result.imported.count)
         }
     }
 
     // MARK: 彙總訊息
 
-    private func present(_ report: ImportReport, importedCount: Int) {
+    private func present(_ report: ImportReport, importedCount: Int) async {
         let hasProblems = !report.listedFailures.isEmpty || report.unlistedFailureCount > 0 || report.skippedNonFileCount > 0
         var lines: [String] = []
         if importedCount > 0 { lines.append(String(localized: "已匯入 \(importedCount) 張圖片。")) }
@@ -100,7 +100,7 @@ final class ImportCoordinator {
             lines.append(String(localized: "\(report.skippedNonFileCount) 個項目不是圖片檔（資料夾或網頁圖片），已略過。"))
         }
         for failure in report.listedFailures {
-            lines.append("• \(failure.name)：\(failure.reason.localizedReason)")
+            lines.append(String(localized: "• \(failure.name)：\(failure.reason.localizedReason)"))
         }
         if report.unlistedFailureCount > 0 {
             lines.append(String(localized: "…還有 \(report.unlistedFailureCount) 個檔案無法匯入。"))
@@ -114,7 +114,35 @@ final class ImportCoordinator {
         alert.informativeText = lines.joined(separator: "\n")
         alert.addButton(withTitle: String(localized: "好"))
         NSApp.activate(ignoringOtherApps: true)
-        alert.runModal()
+        await NSApp.performFromEventLoop { alert.runModal() }
+    }
+}
+
+extension NSApplication {
+    /// 等 App 回到自己的事件迴圈才執行 `body`；用來從 `Task` 裡顯示 `runModal()` 這類會停在原地等待的視窗。
+    /// 直接在 `Task` 裡呼叫有兩個問題：
+    /// - 等待期間排在主佇列的工作全部停住，例如資料庫視窗不更新。
+    /// - 拖放的動畫是在巢狀的 run loop 裡跑的，匯入夠快時會剛好在動畫途中執行，動畫因此無法結束，
+    ///   拖曳的圖示一直留在畫面上。巢狀的 run loop 不會取出 `NSEvent`，所以用一個自訂事件等它結束。
+    func performFromEventLoop(_ body: @escaping @MainActor () -> Void) async {
+        await withCheckedContinuation { continuation in
+            let token = Int.random(in: 1...Int.max)
+            var monitor: Any?
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .applicationDefined) { event in
+                guard event.data1 == token else { return event }
+                if let installed = monitor { NSEvent.removeMonitor(installed) }
+                monitor = nil
+                RunLoop.main.perform {
+                    MainActor.assumeIsolated(body)
+                    continuation.resume()
+                }
+                return nil
+            }
+            let event = NSEvent.otherEvent(
+                with: .applicationDefined, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
+                context: nil, subtype: 0, data1: token, data2: 0)!
+            postEvent(event, atStart: false)
+        }
     }
 }
 

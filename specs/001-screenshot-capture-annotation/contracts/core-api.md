@@ -24,6 +24,8 @@ public struct EditingDocument: Sendable {
     /// 把連續的小變更（例如拖曳）合併為一次歷史紀錄。
     public mutating func beginGesture()
     public mutating func endGesture()
+    /// 放棄進行中的手勢：內容回到開始前，復原與重做紀錄都不變。
+    public mutating func cancelGesture()
 
     public mutating func undo()
     public mutating func redo()

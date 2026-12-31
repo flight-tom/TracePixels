@@ -81,7 +81,13 @@ enum MainMenuBuilder {
         menu.addItem(item(String(localized: "復原"), Selector(("undo:")), "z"))
         menu.addItem(item(String(localized: "重做"), Selector(("redo:")), "z", modifiers: [.command, .shift]))
         menu.addItem(.separator())
+        // 剪下、貼上、全選給文字標註的輸入框與檔案選擇視窗用；畫布上沒有對象時自動停用。
+        // 少了選單項目，這些按鍵在輸入框裡也不會有作用。
+        menu.addItem(item(String(localized: "剪下"), #selector(NSText.cut(_:)), "x"))
         menu.addItem(item(String(localized: "複製影像"), #selector(NSText.copy(_:)), "c"))
+        menu.addItem(item(String(localized: "貼上"), #selector(NSText.paste(_:)), "v"))
+        menu.addItem(item(String(localized: "全選"), #selector(NSResponder.selectAll(_:)), "a"))
+        menu.addItem(.separator())
         menu.addItem(item(String(localized: "刪除所選標註"), Selector(("deleteSelection:"))))
         menu.addItem(item(String(localized: "清除裁切"), Selector(("clearCrop:"))))
         menu.addItem(.separator())

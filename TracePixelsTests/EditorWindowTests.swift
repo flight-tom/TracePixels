@@ -141,6 +141,15 @@ final class EditorWindowTests: XCTestCase {
         XCTAssertEqual(textView?.string, "abc")
     }
 
+    /// 「全選」「剪下」「貼上」靠主選單的快速鍵送到輸入框；選單沒有這些項目時，按鍵完全沒有作用。
+    /// 只測全選：剪下與貼上會動到使用者的剪貼簿。
+    func testSelectAllFromTheMenuReachesTheTextBeingEdited() throws {
+        try beginText(typing: "abc")
+        textView?.setSelectedRange(NSRange(location: 3, length: 0))
+        send(#selector(NSResponder.selectAll(_:)))
+        XCTAssertEqual(textView?.selectedRange(), NSRange(location: 0, length: 3))
+    }
+
     /// v0.2.0 在這裡會當機：輸入框已移除，它的復原紀錄卻還留在視窗的 undoManager。
     func testUndoAfterTypingRemovesTheTextAnnotation() throws {
         try beginText(typing: "abc")

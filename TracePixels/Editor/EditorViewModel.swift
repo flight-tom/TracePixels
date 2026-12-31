@@ -110,6 +110,12 @@ final class EditorViewModel: ObservableObject {
         objectWillChange.send()
     }
 
+    /// 放棄進行中的手勢，像沒發生過一樣（不影響復原與重做紀錄）。
+    func cancelGesture() {
+        document.cancelGesture()
+        refresh()
+    }
+
     func undo() {
         guard editingTextID == nil else { return }
         document.undo()
@@ -233,15 +239,14 @@ final class EditorViewModel: ObservableObject {
         refresh()
     }
 
-    /// 結束編輯。空白文字：新建的整個取消（復原），既有的刪除。
+    /// 結束編輯。空白文字：新建的整個取消（不留紀錄），既有的刪除。
     func finishTextEditing(string: String, fittedHeight: Double) {
         guard let id = editingTextID else { return }
         editingTextID = nil
         let isEmpty = string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         if isEmpty {
             if editingTextIsNew {
-                document.endGesture()
-                document.undo()
+                document.cancelGesture()
             } else {
                 mutate { $0.remove([id]) }
                 document.endGesture()

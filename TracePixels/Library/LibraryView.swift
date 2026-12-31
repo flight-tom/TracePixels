@@ -17,6 +17,7 @@ struct LibraryView: View {
                     String(localized: "資料庫是空的"),
                     systemImage: "photo.on.rectangle",
                     description: Text("擷取的影像會自動出現在這裡，之後可以隨時重新開啟並繼續編輯。也可以按「匯入…」或把圖片拖曳到這個視窗。"))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)  // 撐滿，狀態列才會貼齊視窗底部
             } else {
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 14) {

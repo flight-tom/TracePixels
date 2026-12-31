@@ -26,7 +26,7 @@ final class MainMenuTests: XCTestCase {
     func testEveryActionInThePlanHasAMenuItem() {
         let required = [
             "擷取區域", "擷取視窗", "擷取全螢幕", "開啟圖片…", "開啟資料庫…", "匯入…", "偏好設定…", "關於 TracePixels",
-            "另存新檔…", "分享…", "復原", "重做", "複製影像", "刪除所選標註", "清除裁切",
+            "另存新檔…", "分享…", "復原", "重做", "剪下", "複製影像", "貼上", "全選", "刪除所選標註", "清除裁切",
             "移到最上層", "上移一層", "下移一層", "移到最下層",
             "放大", "縮小", "符合視窗", "調整輸出大小…",
         ]
@@ -65,6 +65,22 @@ final class MainMenuTests: XCTestCase {
         XCTAssertLessThan(capture, openIndex)
         XCTAssertLessThan(openIndex, library)
         XCTAssertLessThan(library, importIndex)
+    }
+
+    /// 少了這些項目，輸入文字與檔案選擇視窗裡的 ⌘X、⌘V、⌘A 都沒有作用。
+    /// 不指定 target，讓動作沿回應鏈送到正在輸入的文字框。
+    func testStandardEditingItemsGoToTheFirstResponder() throws {
+        let expected: [(String, Selector, String)] = [
+            ("剪下", #selector(NSText.cut(_:)), "x"), ("複製影像", #selector(NSText.copy(_:)), "c"),
+            ("貼上", #selector(NSText.paste(_:)), "v"), ("全選", #selector(NSResponder.selectAll(_:)), "a"),
+        ]
+        for (title, action, key) in expected {
+            let item = try XCTUnwrap(items.first { $0.title == title }, "主選單缺少「\(title)」")
+            XCTAssertEqual(item.action, action, title)
+            XCTAssertEqual(item.keyEquivalent, key, title)
+            XCTAssertEqual(item.keyEquivalentModifierMask, .command, title)
+            XCTAssertNil(item.target, title)
+        }
     }
 
     func testKeyEquivalentsAreUnique() {

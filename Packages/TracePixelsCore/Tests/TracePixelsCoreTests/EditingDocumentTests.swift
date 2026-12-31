@@ -111,6 +111,34 @@ final class EditingDocumentTests: XCTestCase {
         XCTAssertFalse(doc.canUndo)
     }
 
+    /// 取消的手勢要像沒發生過：內容還原，復原與重做紀錄都不變。
+    func testCancelledGestureRestoresTheDocumentAndKeepsHistory() {
+        var doc = makeDocument()
+        doc.add(Annotation(zIndex: 0, kind: rect(0, 0)))
+        doc.add(Annotation(zIndex: 0, kind: rect(1, 1)))
+        doc.undo()
+        let before = doc.capture
+
+        doc.beginGesture()
+        doc.add(Annotation(zIndex: 0, kind: rect(5, 5)))
+        doc.cancelGesture()
+        XCTAssertEqual(doc.capture, before)
+        XCTAssertTrue(doc.canUndo)
+        XCTAssertTrue(doc.canRedo, "取消的手勢清掉了重做紀錄")
+
+        doc.redo()
+        XCTAssertEqual(doc.capture.annotations.map(\.kind), [rect(0, 0), rect(1, 1)])
+        XCTAssertFalse(doc.canRedo)
+    }
+
+    func testCancelWithoutAGestureDoesNothing() {
+        var doc = makeDocument()
+        doc.add(Annotation(zIndex: 0, kind: rect(0, 0)))
+        doc.cancelGesture()
+        XCTAssertEqual(doc.capture.annotations.count, 1)
+        XCTAssertTrue(doc.canUndo)
+    }
+
     // MARK: 前後順序
 
     private func orderedIDs(_ doc: EditingDocument) -> [UUID] {
