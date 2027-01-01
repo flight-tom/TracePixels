@@ -1766,13 +1766,13 @@
         }
       }
     },
-    "這組快速鍵已被其他程式占用，請換一組。" : {
+    "這組快速鍵已被 macOS 或其他程式占用，請換一組。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This shortcut is already used by another app. Please choose a different one."
+            "value" : "macOS or another app is already using this shortcut. Please choose a different one."
           }
         }
       }

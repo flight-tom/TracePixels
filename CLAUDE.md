@@ -89,6 +89,8 @@ open build/DerivedData/Build/Products/Debug/TracePixels.app
 - **本地化**：`Localizable.xcstrings`，開發語言 `zh-Hant`，key 就是中文原文。用 `xcodebuild`／`swift build` 建置**不會**回寫目錄；新增使用者可見字串後，要補上 `en` 翻譯（可從 `build/DerivedData/**/TracePixels.build/**/*.stringsdata` 取出所有 key 比對缺漏）。
 - **復原與重做要經過 `EditorWindow`**：`NSWindow` 自己就實作了 `undo:`／`redo:`，在回應鏈中排在視窗控制器前面，所以選單的 `⌘Z` 送不到控制器（v0.2.0 以前因此完全沒作用）。`EditorWindow` 覆寫後轉交：正在輸入文字時給輸入框，其他時候給文件。文字輸入框一定要用自己的 `UndoManager`，用視窗的會在輸入框移除後留下懸空的紀錄，再復原就當機。
 - **覆蓋層的透明區域會讓點擊穿過去**：視窗與全螢幕模式把目標「挖空」成透明，`OverlayWindow` 一定要明確設定 `ignoresMouseEvents = false`（預設值相同，但沒設定時 macOS 依透明度決定）。拿掉的話高亮一切正常，但永遠截不到圖，而且自動測試測不到；改動覆蓋層後要照 001 的 M1 實際點選。
+- **快速鍵被占用時，`RegisterEventHotKey` 仍回報成功**，只是收不到事件。`GlobalHotKey` 先以獨占方式試註冊再放掉，並比對 `CopySymbolicHotKeys`；不要改成一直獨占，會讓別的程式收不到。其他程式以一般方式註冊同一組時偵測不到。系統清單裡的字母鍵帶 Fn 旗標（0x20000）代表要按 🌐，不可以一律忽略。
+- **ScreenCaptureKit 的 `contentRect` 不含視窗陰影**，而畫布放不下時會把視窗連同陰影一起縮小（只縮小、不放大）。含陰影時要先給大一點的畫布，再用核心的 `WindowShadow.cropped` 裁掉透明部分。
 - **單鍵快速鍵用 `NSEvent.shortcutLetter`**，不要直接比對 `charactersIgnoringModifiers`：注音輸入法下它是注音符號。
 - **自己建立的 `NSAccessibilityElement` 要有人持有**：系統不持有它們，只從 `accessibilityChildren()` 回傳的話會立刻被釋放，VoiceOver 讀到空的項目。
 - **不要在 `Task` 裡直接呼叫 `runModal()`**：等待期間主佇列會停住（資料庫視窗不更新），而且可能剛好在拖放動畫的巢狀 run loop 裡執行，拖曳的圖示就一直留在畫面上。用 `NSApp.performFromEventLoop`（見 `ImportCoordinator`）；改動後要實際從 Finder 拖放確認。

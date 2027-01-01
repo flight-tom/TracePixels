@@ -21,7 +21,7 @@
 
 - **決策**：ScreenCaptureKit 的 `SCScreenshotManager.captureImage(contentFilter:configuration:)`。
   - **區域**：覆蓋層選取後，對該顯示器以 `sourceRect` 擷取，並用 `exceptingWindows` 排除自家覆蓋層。
-  - **視窗**：以 `SCShareableContent` 列出視窗並做游標命中測試，用 `SCContentFilter(desktopIndependentWindow:)` 擷取，因此被遮擋的視窗仍能取得完整內容；陰影由 `ignoreShadowsSingleWindow` 控制。
+  - **視窗**：以 `SCShareableContent` 列出視窗並做游標命中測試，用 `SCContentFilter(desktopIndependentWindow:)` 擷取，因此被遮擋的視窗仍能取得完整內容；陰影由 `ignoreShadowsSingleWindow` 控制。`contentRect` 不含陰影，含陰影時要給較大的畫布再裁掉透明部分，否則視窗會被縮小。
   - **全螢幕**：以游標所在的 `SCDisplay` 擷取。
   - **解析度**：`SCStreamConfiguration.width/height` 以顯示器像素尺寸（`pointPixelScale`）設定，確保原生解析度；`showsCursor` 對應偏好設定。
 - **權限**：以 `CGPreflightScreenCaptureAccess()` 偵測、`CGRequestScreenCaptureAccess()` 請求；缺少時顯示說明視窗，並提供開啟「系統設定 › 隱私權與安全性 › 螢幕與系統音訊錄製」的按鈕。
@@ -29,7 +29,7 @@
 
 ## D-04 全域快速鍵
 
-- **決策**：Carbon `RegisterEventHotKey`，自行封裝；偏好設定中以一個簡單的快速鍵錄製元件設定。預設為 `⌃⇧4`（不與 macOS 內建 `⌘⇧4` 衝突）。註冊失敗（被占用）時在偏好設定顯示警告。
+- **決策**：Carbon `RegisterEventHotKey`，自行封裝；偏好設定中以一個簡單的快速鍵錄製元件設定。預設為 `⌃⇧4`（不與 macOS 內建 `⌘⇧4` 衝突）。被占用時在偏好設定顯示警告：一般方式的註冊不會因為被占用而失敗，所以先以獨占方式試一次再放掉，並比對 `CopySymbolicHotKeys`；其他程式以一般方式註冊同一組時偵測不到。
 - **理由**：此 API 不需要額外的輔助使用權限，且為 Apple 框架（符合原則 V）。
 - **替代方案**：第三方 KeyboardShortcuts／HotKey 套件（違反「優先 Apple 框架」）；`NSEvent.addGlobalMonitor`（需要輔助使用權限且無法攔截事件）。
 

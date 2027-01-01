@@ -12,8 +12,8 @@ struct CaptureSettingsView: View {
                 LabeledContent("擷取快速鍵") {
                     HotKeyRecorder(combo: $preferences.hotKey)
                 }
-                if hotKeyController.registrationFailed {
-                    Text("這組快速鍵已被其他程式占用，請換一組。")
+                if hotKeyController.isTaken {
+                    Text("這組快速鍵已被 macOS 或其他程式占用，請換一組。")
                         .foregroundStyle(.red)
                         .font(.callout)
                 }

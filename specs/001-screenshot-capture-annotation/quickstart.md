@@ -65,6 +65,8 @@ open "$(xcodebuild -project TracePixels.xcodeproj -scheme TracePixels \
    再切到**注音輸入法**重做第 2、3 步，`W`／`F` 一樣要能切換。
 5. 在系統設定撤銷權限後擷取 → 出現說明視窗與前往設定按鈕，不產生空白影像。
 6. 計時（SC-003）：開一個終端機執行 `/usr/bin/log stream --predicate 'subsystem == "com.tracepixels.app"' --level info`，再觸發擷取。日誌會輸出「快速鍵到覆蓋層顯示：N ms」（需 < 300 ms）與「確認擷取到編輯器開啟：N ms」（需 < 1000 ms）。SC-001（快速鍵到影像進剪貼簿 < 5 秒）請用碼錶量測。
+7. 快速鍵被占用：讓另一個程式以 `kEventHotKeyExclusive` 註冊 `⌃⇧4`，再打開「偏好設定 › 擷取」→ 出現紅色警告。結束那個程式，切到別的 App 再切回偏好設定 → 警告消失，`⌃⇧4` 恢復作用。把快速鍵設成與 macOS 相同（錄製時 `⇧⌘4` 會先被 macOS 攔走，改用啟動參數：`-hotKey "<$(printf '{"keyCode":21,"modifiers":768}' | xxd -p)>"`）也要警告。
+8. 在「偏好設定 › 擷取」開啟「擷取視窗時包含陰影」後擷取視窗 → 四周有完整陰影，左右留白相同；扣掉陰影後，視窗的像素尺寸等於點數乘以螢幕倍率，文字和不含陰影時一樣清楚。
 
 ### M2 標註（使用者故事 2）
 

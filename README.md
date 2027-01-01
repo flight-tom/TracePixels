@@ -244,7 +244,7 @@ That is expected: TracePixels is a menu bar app. Look for the viewfinder icon on
 Grant **TracePixels** access in **System Settings › Privacy & Security › Screen & System Audio Recording**, then quit and relaunch it. If you rebuilt the app, remove the old TracePixels entry from that list and add it again, because ad-hoc signatures change with every build.
 
 **The capture shortcut does nothing, or Settings warns about a conflict.**
-Another app is using `⌃⇧4`. Pick a different combination in **Settings › Capture**. A shortcut must include at least one of ⌃, ⌥, or ⌘.
+macOS or another app is using `⌃⇧4`. Pick a different combination in **Settings › Capture**. macOS does not report every conflict, so the shortcut can be taken even without a warning. A shortcut must include at least one of ⌃, ⌥, or ⌘.
 
 **Video from a streaming service or DRM-protected app is black in the capture.**
 macOS withholds protected content from screen capture, and apps cannot detect this.
@@ -308,7 +308,7 @@ You can also run `scripts/make-dmg.sh <TracePixels.app> <version> <output folder
 
 TracePixels is an early release. The core logic (model, undo, rendering, redaction, export, library, import, geometry) is covered by automated tests, and a rendering budget of 33 ms per frame for a 5K image with 100 annotations is enforced by a test. The main flows have also been checked by hand on a real Mac: the global shortcut; capturing a region, a window (even a partly covered one), and each of three displays; keyboard undo, redo, and text editing; and importing through the file picker, drag-and-drop, Finder, and the Dock.
 
-Some parts have **not** been fully verified yet, including displays with different scale factors, the window shadow option, dragging images from a web browser, launch at login, and listening to VoiceOver. Each feature folder under [`specs/`](specs/) has a `verification.md` that says exactly what has and has not been checked, and a `quickstart.md` with the manual test procedure.
+Some parts have **not** been fully verified yet, including displays with different scale factors, dragging images from a web browser, launch at login, and listening to VoiceOver. Each feature folder under [`specs/`](specs/) has a `verification.md` that says exactly what has and has not been checked, and a `quickstart.md` with the manual test procedure.
 
 Known limitations: builds are ad-hoc signed (distribution would need a Developer ID signature and notarization), the app is not sandboxed, and the minimum supported macOS is 14.
 

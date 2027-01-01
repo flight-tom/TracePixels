@@ -3,8 +3,11 @@ import TracePixelsCore
 import SwiftUI
 
 /// 偏好設定視窗。各分頁見 `*SettingsView`。
-final class SettingsWindowController: NSWindowController {
+final class SettingsWindowController: NSWindowController, NSWindowDelegate {
+    private let hotKeyController: HotKeyController
+
     init(environment: AppEnvironment, hotKeyController: HotKeyController) {
+        self.hotKeyController = hotKeyController
         let root = SettingsRootView(preferences: environment.preferences, hotKeyController: hotKeyController, library: environment.library)
         let hosting = NSHostingController(rootView: root)
         let window = NSWindow(contentViewController: hosting)
@@ -12,10 +15,16 @@ final class SettingsWindowController: NSWindowController {
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         super.init(window: window)
+        window.delegate = self
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) 未實作") }
+
+    /// 打開偏好設定或從別的 App 切回來時，快速鍵的占用情形可能已經改變。
+    func windowDidBecomeKey(_ notification: Notification) {
+        hotKeyController.refresh()
+    }
 
     /// 偏好設定視窗不觸發 Dock 圖示（FR-029：只有編輯器與資料庫視窗才會）。
     func show() {
