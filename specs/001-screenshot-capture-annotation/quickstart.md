@@ -64,7 +64,7 @@ open "$(xcodebuild -project TracePixels.xcodeproj -scheme TracePixels \
    以上三種模式都要**實際點下去並確認產生截圖**，只看高亮不算：v0.2.1 與更早的版本高亮正常，但點擊會穿到底下的視窗。
    再切到**注音輸入法**重做第 2、3 步，`W`／`F` 一樣要能切換。
 5. 在系統設定撤銷權限後擷取 → 出現說明視窗與前往設定按鈕，不產生空白影像。
-6. 計時（SC-003）：開一個終端機執行 `log stream --predicate 'subsystem == "com.tracepixels.app"' --level info`，再觸發擷取。日誌會輸出「快速鍵到覆蓋層顯示：N ms」（需 < 300 ms）與「確認擷取到編輯器開啟：N ms」（需 < 1000 ms）。SC-001（快速鍵到影像進剪貼簿 < 5 秒）請用碼錶量測。
+6. 計時（SC-003）：開一個終端機執行 `/usr/bin/log stream --predicate 'subsystem == "com.tracepixels.app"' --level info`，再觸發擷取。日誌會輸出「快速鍵到覆蓋層顯示：N ms」（需 < 300 ms）與「確認擷取到編輯器開啟：N ms」（需 < 1000 ms）。SC-001（快速鍵到影像進剪貼簿 < 5 秒）請用碼錶量測。
 
 ### M2 標註（使用者故事 2）
 
