@@ -50,7 +50,7 @@ final class PerformanceTests: XCTestCase {
         _ = Renderer.composite(capture, original: original)  // 暖機：字形與色彩空間快取
         let samples = (0..<30).map { _ in milliseconds { _ = Renderer.composite(capture, original: original) } }
         let result = median(samples)
-        print("PERF 單次渲染中位數：\(String(format: "%.1f", result)) ms（上限 33 ms）；最小 \(String(format: "%.1f", samples.min()!)) ms")
+        print("PERF Median time per render: \(String(format: "%.1f", result)) ms (limit 33 ms), fastest \(String(format: "%.1f", samples.min()!)) ms")
         XCTAssertLessThanOrEqual(result, 33, "SC-004：單次渲染中位數應 ≤ 33 ms")
     }
 
@@ -59,7 +59,7 @@ final class PerformanceTests: XCTestCase {
         capture.finish = Finish(border: Finish.Border(color: .black, width: 8), shadow: Finish.Shadow(blurRadius: 20, offsetX: 0, offsetY: 8, color: RGBAColor(r: 0, g: 0, b: 0, a: 0.5)), cornerRadius: 24)
         let original = TestImages.solid(width: size.width, height: size.height, r: 200, g: 200, b: 200)
         let elapsed = try milliseconds { _ = try Renderer.flatten(capture, original: original) }
-        print("PERF flatten（含邊框陰影圓角）：\(String(format: "%.0f", elapsed)) ms（上限 2000 ms）")
+        print("PERF Flatten (with border, shadow and rounded corners): \(String(format: "%.0f", elapsed)) ms (limit 2000 ms)")
         XCTAssertLessThanOrEqual(elapsed, 2000)
     }
 
@@ -87,7 +87,7 @@ final class PerformanceTests: XCTestCase {
             return (250, 250, 252, 255)
         }
         let result = try await importTwelveMegapixels(screenshot, as: .png, name: "shot.png")
-        print("PERF 匯入 12 百萬像素截圖（解碼＋存入資料庫）：\(String(format: "%.0f", result.elapsed)) ms（上限 700 ms）")
+        print("PERF Import a 12-megapixel screenshot (decode + save to library): \(String(format: "%.0f", result.elapsed)) ms (limit 700 ms)")
         XCTAssertEqual(result.pixels, 12_000_000)
         XCTAssertLessThanOrEqual(result.elapsed, 700)
     }
@@ -100,7 +100,7 @@ final class PerformanceTests: XCTestCase {
             return (UInt8(truncatingIfNeeded: x / 16) &+ n / 8, UInt8(truncatingIfNeeded: y / 12) &+ n / 8, n, 255)
         }
         let result = try await importTwelveMegapixels(photo, as: .jpeg, name: "photo.jpg")
-        print("PERF 匯入 12 百萬像素高細節照片（解碼＋存入資料庫）：\(String(format: "%.0f", result.elapsed)) ms（上限 3000 ms）")
+        print("PERF Import a highly detailed 12-megapixel photo (decode + save to library): \(String(format: "%.0f", result.elapsed)) ms (limit 3000 ms)")
         XCTAssertEqual(result.pixels, 12_000_000)
         XCTAssertLessThanOrEqual(result.elapsed, 3000)
     }
@@ -119,7 +119,7 @@ final class PerformanceTests: XCTestCase {
         let result = await importer.importFiles(urls)
         let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
 
-        print("PERF 匯入 20 張 1600×1000 PNG：\(String(format: "%.0f", elapsed)) ms（上限 10000 ms）")
+        print("PERF Import 20 PNGs of 1600×1000: \(String(format: "%.0f", elapsed)) ms (limit 10000 ms)")
         XCTAssertEqual(result.imported.count, 20)
         XCTAssertLessThanOrEqual(elapsed, 10_000)
     }
