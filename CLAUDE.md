@@ -47,8 +47,8 @@ xcodebuild -project TracePixels.xcodeproj -scheme TracePixels \
 # 執行
 open build/DerivedData/Build/Products/Debug/TracePixels.app
 
-# 擷取耗時日誌（SC-003）：快速鍵→覆蓋層、確認擷取→編輯器
-log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
+# 擷取耗時日誌（SC-003）：快速鍵→覆蓋層、確認擷取→編輯器。要寫完整路徑：zsh 內建同名的 log 指令，會報「too many arguments」
+/usr/bin/log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
 ```
 
 `TracePixelsTests/` 涵蓋不需要螢幕的 App 狀態邏輯（`EditorViewModel`、主選單），以及不顯示視窗也能測的鍵盤路徑（`EditorWindowTests` 以暫存資料庫建立真正的編輯器視窗，`CaptureOverlayTests` 測模式快速鍵）；需要螢幕、視窗伺服器或權限的行為（擷取、覆蓋層、拖曳、分享…）以各功能 `quickstart.md` 的手動程序驗證（擷取、標註、輸出、資料庫、修飾是 001 的 M1～M6；匯入、Finder 與 Dock 是 002 的 M7～M11；外觀是 003 的 M12，「關於」是 004 的 M13），結果記在同目錄的 `verification.md`，沒驗證的項目要照實標明。
