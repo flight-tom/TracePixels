@@ -79,7 +79,7 @@ log stream --predicate 'subsystem == "com.tracepixels.app"' --level info
 - **Dock 圖示**：`LSUIElement` 為真；`ActivationPolicyManager` 只在有**編輯器或資料庫**視窗時切到 `.regular`（FR-029），全關後切回 `.accessory`；偏好設定與權限說明視窗不觸發。
 - **外觀**：`AppearanceController` 把偏好設定的「跟隨系統／淺色／深色」設到 `NSApp.appearance`，所有視窗都繼承，新視窗不必處理；它要在建立任何視窗之前建立。介面一律用系統動態顏色。自行以 `NSImage.draw` 繪製的 SF Symbol 不會自動套色（永遠是黑色），要像 `DragSourceView` 一樣指定 `paletteColors`。
 - **關於視窗**：文字集中在 `AboutContent`，應使用者要求**一律英文**，用 `Text(verbatim:)`，不要放進本地化目錄；只有選單項目要翻譯。著作權只寫在專案設定的 `INFOPLIST_KEY_NSHumanReadableCopyright`，改了要同步 README。授權全文是專案檔直接引用的 repo 根目錄 `LICENSE`。DOWAY 介紹與產品連結取自官網英文版，官網更新時要跟著改；標誌不在 GPL 授權範圍內。
-- 偏好設定存 `UserDefaults`（`Preferences`）。**不啟用 App Sandbox**，啟用 Hardened Runtime，ad-hoc 簽署。
+- 偏好設定存 `UserDefaults`（`Preferences`）。**不啟用 App Sandbox**，啟用 Hardened Runtime，ad-hoc 簽署。App 的 Release 組態要保留 `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO`：拿掉的話，`xcodebuild build` 會自動加入除錯用的 `get-task-allow`（v0.3.1 的發行版就帶著），削弱 Hardened Runtime，也無法公證；`release.yml` 會檢查。Debug 組態要留著它，才能附加除錯器。
 
 ## 注意事項
 

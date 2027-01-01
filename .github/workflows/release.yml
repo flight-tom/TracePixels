@@ -113,6 +113,14 @@ jobs:
           echo "$flags"
           [[ $flags == *runtime* ]] || { echo "::error::Hardened Runtime is not enabled"; exit 1; }
 
+          # xcodebuild build 預設會加入除錯用的 get-task-allow；同時確認讀得到 app-sandbox，避免讀取失敗被當成通過。
+          for arch in arm64 x86_64; do
+            entitlements=$(codesign -d --architecture "$arch" --entitlements - --xml "$app" 2>/dev/null)
+            [[ $entitlements == *com.apple.security.app-sandbox* ]] || { echo "::error::Could not read the entitlements ($arch)"; exit 1; }
+            [[ $entitlements != *get-task-allow* ]] || { echo "::error::The app has the get-task-allow debugging entitlement ($arch)"; exit 1; }
+            echo "Entitlements ($arch): no get-task-allow"
+          done
+
           shown=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")
           echo "CFBundleShortVersionString: $shown"
           [[ $shown == "$VERSION" ]] || { echo "::error::Version mismatch (expected $VERSION)"; exit 1; }
