@@ -110,3 +110,12 @@ open build/DerivedData/Build/Products/Debug/TracePixels.app
 - **自動建置與發行**由 `.github/workflows/release.yml` 負責。`master` 每次更新都跑核心測試、建置並打包 DMG（效能測試也會跑，但共用機器的速度不穩，所以只把數字寫進執行摘要，超過上限時顯示警告，不擋建置與發行），上傳為 Actions 成品，以 `git describe` 命名（`TracePixels-0.1.0-18-g36accc3`），不建立 Release；連續更新時只建置最新的 commit。發行：推送 `v<主>.<次>.<修>` 標籤 → 跑核心測試、建置 Universal Release、以 `scripts/make-dmg.sh` 打包、發布到 GitHub Release（0.x 標為預覽版）。版本號取自標籤（覆寫 `MARKETING_VERSION`；非標籤建置用最近一個標籤的版本號），組建號取自 `run_number`。修改工作流程的 PR 與手動觸發只建置、上傳成品並演練下載與校驗，不建立 Release（發布步驟以 `github.ref_type == 'tag'` 把關）。簽章仍是 ad-hoc、**未公證**（下載者要在「隱私權與安全性」按「強制打開」，英文介面是 Open Anyway）；若要公證需另加 Developer ID 憑證與 secrets，不在目前範圍。要在本機驗證打包，照工作流程的指令跑 `xcodebuild`（`ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO`）再執行 `scripts/make-dmg.sh`。
 - **影片素材**放在 `materials/`（宣傳短片與教學影片的原檔、字幕、縮圖與製作程式，做法見 `materials/README.md`），不參與建置。`materials/promo/source/PromoFrames.swift` 是借用測試環境輸出編輯器畫面的產生器，只在重做影片時暫時複製到 `TracePixelsTests/`，不要留在那裡。
 - 新增或修改字串後，記得同步對應功能的 `quickstart.md` 手動驗證步驟與 `verification.md`。
+
+## 影片、圖片的對外上傳與發文
+
+使用者要求（2027-01-01）：所有影片、圖片對外的上傳與發文（YouTube、Facebook、LinkedIn 等）都由 doway-home 的 agent 負責，不論用哪個 Claude 帳號。這個 repo 的 agent 只製作素材，不自己上傳或發文，也不用為此詢問使用者。
+
+- **怎麼交接**：用 SendMessage 交給 doway-home，附上檔案的絕對路徑、語言、標題、說明與貼文文案、要放的連結，以及不能寫的內容。它不在線上時先保留素材，等它上線再交。
+- **完成後**：doway-home 會回覆網址，README 的影片連結與縮圖由這個 repo 更新。
+- **不在此限**：`README.md`、GitHub Release 與程式裡的圖片照常自己處理。
+- 這個 repo 是公開的：不要寫入使用者的個人帳號名稱或私有 repo 的細節。
