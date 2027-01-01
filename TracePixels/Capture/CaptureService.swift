@@ -108,17 +108,38 @@ final class CaptureService {
         let filter = SCContentFilter(desktopIndependentWindow: window)
         let info = SCShareableContent.info(for: filter)
         let scale = Double(info.pointPixelScale)
+        // `contentRect` 不含陰影。
+        let size = PixelSize(
+            width: max(1, Int((Double(info.contentRect.width) * scale).rounded())),
+            height: max(1, Int((Double(info.contentRect.height) * scale).rounded())))
         let config = SCStreamConfiguration()
-        config.width = max(1, Int((Double(info.contentRect.width) * scale).rounded()))
-        config.height = max(1, Int((Double(info.contentRect.height) * scale).rounded()))
+        config.width = size.width
+        config.height = size.height
         config.showsCursor = includeCursor
         config.ignoreShadowsSingleWindow = !includeShadow
         config.captureResolution = .best
-        let image = try await screenshot(filter, config)
+        let image = includeShadow
+            ? try await screenshotWithShadow(filter, config, windowSize: size, scale: scale)
+            : try await screenshot(filter, config)
         return CaptureResult(
             image: image,
             source: .window(title: candidate.title, appName: candidate.appName),
             scale: scale)
+    }
+
+    /// 擷取視窗連同陰影。畫布要放得下陰影：放不下時 ScreenCaptureKit 會把視窗一起縮小（它只縮小、不放大）。
+    /// 一般視窗的陰影在 macOS 27 是左右各 56 點、上 38 點、下 74 點；留白不夠時再用更大的畫布擷取一次。
+    private func screenshotWithShadow(
+        _ filter: SCContentFilter, _ configuration: SCStreamConfiguration, windowSize: PixelSize, scale: Double
+    ) async throws -> CGImage {
+        func capture(padding: Double) async throws -> CGImage {
+            configuration.width = windowSize.width + Int(padding * scale)
+            configuration.height = windowSize.height + Int(padding * scale)
+            return try await screenshot(filter, configuration)
+        }
+        if let image = WindowShadow.cropped(try await capture(padding: 300), minimum: windowSize) { return image }
+        let image = try await capture(padding: 900)
+        return WindowShadow.cropped(image, minimum: windowSize) ?? image
     }
 
     /// 取得顯示器的凍結畫面，供覆蓋層的放大鏡取樣。失敗時回傳 nil。
