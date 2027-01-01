@@ -56,6 +56,7 @@ final class CaptureCoordinator {
             closeOverlay()  // 取消：不儲存也不複製
             return
         }
+        startedAt = Date()  // 從確認擷取重新計時，不含使用者選取範圍的時間（SC-003）
         let preferences = environment.preferences
         do {
             let result: CaptureResult
