@@ -23,17 +23,17 @@ concurrency:
 jobs:
   test:
     # 兩組測試放在同一台機器上：macOS 機器常常額滿，只需要排到一台
-    name: 核心與 App 測試
+    name: Core and app tests
     runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
-      - name: 核心測試
+      - name: Core tests
         run: swift test --package-path Packages/TracePixelsCore --skip PerformanceTests
 
       # MainMenuTests 比對中文選單標題，所以固定測試語言。核心測試失敗時也要跑，一次看到全部的問題
-      - name: App 測試
+      - name: App tests
         id: app
         if: ${{ !cancelled() }}
         run: |
@@ -41,7 +41,7 @@ jobs:
             -destination 'platform=macOS' -derivedDataPath build/DerivedData \
             -resultBundlePath build/AppTests.xcresult test
 
-      - name: 保留失敗的 App 測試報告
+      - name: Keep the report of failed app tests
         if: ${{ failure() && steps.app.outcome == 'failure' }}
         uses: actions/upload-artifact@v7
         with:

@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   build:
-    name: 建置並打包 DMG
+    name: Build and package DMG
     runs-on: macos-26
     timeout-minutes: 45
     outputs:
@@ -36,7 +36,7 @@ jobs:
           fetch-depth: 0  # `git describe` 需要完整歷史與標籤
 
       # version：寫進 App 的版本號（只能是數字）；label：成品檔名。發行時兩者相同。
-      - name: 決定版本
+      - name: Determine version
         id: version
         env:
           REF_TYPE: ${{ github.ref_type }}
@@ -44,7 +44,7 @@ jobs:
         run: |
           if [[ $REF_TYPE == tag ]]; then
             if [[ ! $REF_NAME =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "::error::標籤必須是 v<主>.<次>.<修>（例如 v0.1.0），實際是 $REF_NAME"
+              echo "::error::The tag must be v<major>.<minor>.<patch> (for example v0.1.0), but it is $REF_NAME"
               exit 1
             fi
             version=${REF_NAME#v}
@@ -57,21 +57,21 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "label=$label" >> "$GITHUB_OUTPUT"
-          echo "版本：${version}，成品：TracePixels-${label}"
+          echo "Version: ${version}, artifact: TracePixels-${label}"
 
-      - name: 工具鏈版本
+      - name: Toolchain versions
         run: |
           sw_vers
           xcodebuild -version
           swift --version
 
-      - name: 核心測試
+      - name: Core tests
         working-directory: Packages/TracePixelsCore
         run: swift test --skip PerformanceTests
 
       # 效能測試量的是實際時間，共用機器的速度每次不同（同一份程式的中位數在 21～35 ms 之間跳動），
       # 拿來擋發行會隨機失敗。這裡只把數字寫進執行摘要，超過上限時顯示警告；標準在開發者的電腦上把關。
-      - name: 效能測試（只記錄，不擋建置）
+      - name: Performance tests (recorded only, never block the build)
         working-directory: Packages/TracePixelsCore
         run: |
           log=$RUNNER_TEMP/performance.log
@@ -79,15 +79,15 @@ jobs:
           cat "$log"
           numbers=$(grep -o 'PERF .*' "$log" | sed 's/^PERF /- /' || true)
           {
-            echo "### 效能（共用機器，只供參考）"
+            echo "### Performance (shared machine, for reference only)"
             echo
-            echo "${numbers:-- 沒有量測結果，見「效能測試」步驟的記錄}"
+            echo "${numbers:-- No measurements; see the log of the Performance tests step}"
           } >> "$GITHUB_STEP_SUMMARY"
           if [[ -z $passed ]]; then
-            echo "::warning::效能測試沒有全部通過，不影響這次建置。請在本機執行 swift test --package-path Packages/TracePixelsCore --filter PerformanceTests 確認程式有沒有變慢。"
+            echo "::warning::Some performance tests did not pass. This build is not affected. Run swift test --package-path Packages/TracePixelsCore --filter PerformanceTests locally to check whether the code has become slower."
           fi
 
-      - name: 建置 Release（Universal）
+      - name: Build Release (Universal)
         env:
           VERSION: ${{ steps.version.outputs.version }}
           BUILD_NUMBER: ${{ github.run_number }}
@@ -99,30 +99,30 @@ jobs:
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             build
 
-      - name: 檢查產物
+      - name: Check the built app
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           app=build/DerivedData/Build/Products/Release/TracePixels.app
           archs=$(lipo -archs "$app/Contents/MacOS/TracePixels")
-          echo "架構：$archs"
-          [[ $archs == *arm64* && $archs == *x86_64* ]] || { echo "::error::不是 Universal"; exit 1; }
+          echo "Architectures: $archs"
+          [[ $archs == *arm64* && $archs == *x86_64* ]] || { echo "::error::The app is not Universal"; exit 1; }
 
           codesign --verify --strict --verbose=2 "$app"
           flags=$(codesign -dv "$app" 2>&1 | grep -E '^CodeDirectory')
           echo "$flags"
-          [[ $flags == *runtime* ]] || { echo "::error::沒有啟用 Hardened Runtime"; exit 1; }
+          [[ $flags == *runtime* ]] || { echo "::error::Hardened Runtime is not enabled"; exit 1; }
 
           shown=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")
-          echo "CFBundleShortVersionString：$shown"
-          [[ $shown == "$VERSION" ]] || { echo "::error::版本不符（預期 $VERSION）"; exit 1; }
+          echo "CFBundleShortVersionString: $shown"
+          [[ $shown == "$VERSION" ]] || { echo "::error::Version mismatch (expected $VERSION)"; exit 1; }
 
-      - name: 打包 DMG
+      - name: Package DMG
         env:
           LABEL: ${{ steps.version.outputs.label }}
         run: scripts/make-dmg.sh build/DerivedData/Build/Products/Release/TracePixels.app "$LABEL" dist
 
-      - name: 檢查 DMG 內容
+      - name: Check DMG contents
         env:
           LABEL: ${{ steps.version.outputs.label }}
         run: |
@@ -131,7 +131,7 @@ jobs:
           hdiutil attach "dist/TracePixels-$LABEL.dmg" -mountpoint "$mnt" -nobrowse -readonly
           trap 'hdiutil detach "$mnt" -force' EXIT
           ls -la "$mnt"
-          [[ -d $mnt/TracePixels.app && -L $mnt/Applications ]] || { echo "::error::DMG 內容不正確"; exit 1; }
+          [[ -d $mnt/TracePixels.app && -L $mnt/Applications ]] || { echo "::error::The DMG contents are incorrect"; exit 1; }
           codesign --verify --strict "$mnt/TracePixels.app"
 
       - uses: actions/upload-artifact@v7
@@ -142,7 +142,7 @@ jobs:
           retention-days: 90
 
   publish:
-    name: 檢查成品（標籤觸發時發布 Release）
+    name: Check the artifact (publishes a Release on tags)
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -155,7 +155,7 @@ jobs:
           name: TracePixels-${{ needs.build.outputs.label }}
           path: dist
 
-      - name: 檢查校驗碼
+      - name: Check the checksum
         env:
           LABEL: ${{ needs.build.outputs.label }}
         working-directory: dist
@@ -164,7 +164,7 @@ jobs:
           sha256sum -c "TracePixels-$LABEL.dmg.sha256"
 
       # 只有標籤觸發才真的發布；其他情況（master、PR、手動）到上一步為止
-      - name: 建立 Release
+      - name: Create the Release
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
