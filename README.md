@@ -308,7 +308,7 @@ You can also run `scripts/make-dmg.sh <TracePixels.app> <version> <output folder
 
 TracePixels is an early release. The core logic (model, undo, rendering, redaction, export, library, import, geometry) is covered by automated tests, and a rendering budget of 33 ms per frame for a 5K image with 100 annotations is enforced by a test. The main flows have also been checked by hand on a real Mac: the global shortcut; capturing a region, a window (even a partly covered one), and each of three displays; keyboard undo, redo, and text editing; and importing through the file picker, drag-and-drop, Finder, and the Dock.
 
-Some parts have **not** been fully verified yet, including displays with different scale factors, the window shadow option, dragging an export into another app, the share menu, dragging images from a web browser, launch at login, and listening to VoiceOver. Each feature folder under [`specs/`](specs/) has a `verification.md` that says exactly what has and has not been checked, and a `quickstart.md` with the manual test procedure.
+Some parts have **not** been fully verified yet, including displays with different scale factors, the window shadow option, dragging images from a web browser, launch at login, and listening to VoiceOver. Each feature folder under [`specs/`](specs/) has a `verification.md` that says exactly what has and has not been checked, and a `quickstart.md` with the manual test procedure.
 
 Known limitations: builds are ad-hoc signed (distribution would need a Developer ID signature and notarization), the app is not sandboxed, and the minimum supported macOS is 14.
 
