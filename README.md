@@ -70,6 +70,8 @@ xattr -dr com.apple.quarantine /Applications/TracePixels.app
 
 Each release also carries a `.sha256` file, so you can check the download with `shasum -a 256 -c TracePixels-<version>.dmg.sha256`.
 
+**Updating from an earlier version?** Quit TracePixels and replace the app in **Applications**. Your library and settings are kept, but you may have to grant the screen recording permission again: see [Troubleshooting](#troubleshooting).
+
 ### Build from source
 
 ```bash
@@ -241,7 +243,10 @@ TracePixels contains no networking code and links no networking frameworks. Capt
 That is expected: TracePixels is a menu bar app. Look for the viewfinder icon on the right side of the menu bar, or press `⌃⇧4`.
 
 **My captures are blank, or I see the permission window.**
-Grant **TracePixels** access in **System Settings › Privacy & Security › Screen & System Audio Recording**, then quit and relaunch it. If you rebuilt the app, remove the old TracePixels entry from that list and add it again, because ad-hoc signatures change with every build.
+Grant **TracePixels** access in **System Settings › Privacy & Security › Screen & System Audio Recording**, then quit and relaunch it.
+
+**Captures stopped working after I updated or rebuilt the app.**
+The ad-hoc signature changes with every version and every build, so macOS may not accept the permission you gave the old one, even if **TracePixels** is still in the list. In **System Settings › Privacy & Security › Screen & System Audio Recording**, select the old **TracePixels** entry and remove it with the **−** button. Press `⌃⇧4` so that TracePixels asks again, switch the new entry on, then quit and relaunch the app.
 
 **The capture shortcut does nothing, or Settings warns about a conflict.**
 macOS or another app is using `⌃⇧4`. Pick a different combination in **Settings › Capture**. macOS does not report every conflict, so the shortcut can be taken even without a warning. A shortcut must include at least one of ⌃, ⌥, or ⌘.
@@ -277,7 +282,7 @@ xcodebuild -project TracePixels.xcodeproj -scheme TracePixels -testLanguage zh-H
 ```text
 TracePixels.xcodeproj/      Xcode project (file-system synchronized groups)
 TracePixels/                App: capture, editor, library, settings
-TracePixelsTests/           App unit tests (editor, capture overlay keys, menus, appearance, About window, import messages)
+TracePixelsTests/           App unit tests (editor, capture overlay keys, shortcut conflicts, menus, appearance, About window, import messages)
 Packages/TracePixelsCore/   Core package: model, undo, rendering, redaction, export, library
 scripts/                    App icon generator and DMG packaging script
 materials/                  Promo and tutorial video sources (not part of the build)
@@ -306,9 +311,9 @@ You can also run `scripts/make-dmg.sh <TracePixels.app> <version> <output folder
 
 ### Project status
 
-TracePixels is an early release. The core logic (model, undo, rendering, redaction, export, library, import, geometry) is covered by automated tests, and a rendering budget of 33 ms per frame for a 5K image with 100 annotations is enforced by a test. The main flows have also been checked by hand on a real Mac: the global shortcut; capturing a region, a window (even a partly covered one), and each of three displays; keyboard undo, redo, and text editing; and importing through the file picker, drag-and-drop, Finder, and the Dock.
+TracePixels is an early release. The core logic (model, undo, rendering, redaction, export, library, import, geometry) is covered by automated tests, and a rendering budget of 33 ms per frame for a 5K image with 100 annotations is enforced by a test. The main flows have also been checked by hand on a real Mac: the global shortcut and the warning when it is already taken; capturing a region, a window (even a partly covered one, with or without its shadow), and each of three displays; keyboard undo, redo, and text editing; saving PNG and JPEG files, and dragging an export into another app; reopening a capture from the library and editing its annotations; and importing through the file picker, drag-and-drop, Finder, and the Dock.
 
-Some parts have **not** been fully verified yet, including displays with different scale factors, dragging images from a web browser, launch at login, and listening to VoiceOver. Each feature folder under [`specs/`](specs/) has a `verification.md` that says exactly what has and has not been checked, and a `quickstart.md` with the manual test procedure.
+Some parts have **not** been fully verified yet, including displays with different scale factors, window shadows on a non-Retina (1x) display, zooming with `⌘+` or a trackpad pinch, sending an image through the share menu (only opening the menu was checked), dragging images from a web browser, launch at login, and listening to VoiceOver. Each feature folder under [`specs/`](specs/) has a `verification.md` that says exactly what has and has not been checked, and a `quickstart.md` with the manual test procedure.
 
 Known limitations: builds are ad-hoc signed (distribution would need a Developer ID signature and notarization), the app is not sandboxed, and the minimum supported macOS is 14.
 
