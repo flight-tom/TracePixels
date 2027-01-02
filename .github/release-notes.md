@@ -13,4 +13,4 @@ Requires macOS 14 (Sonoma) or later. The app is a Universal binary (Apple silico
 
 Every release asset has a matching `.sha256` file; check it with `shasum -a 256 -c TracePixels-<version>.dmg.sha256`.
 
-Because the ad-hoc signature changes with each release, macOS may ask you to grant the Screen Recording permission again after you update.
+**Updating from an earlier version?** The ad-hoc signature changes with each release, so macOS may not accept the permission you gave the old version, even if TracePixels is still in the list. If captures stop working, remove the old **TracePixels** entry in **System Settings › Privacy & Security › Screen & System Audio Recording**, press **⌃⇧4**, switch the new entry on, then quit and relaunch TracePixels.
